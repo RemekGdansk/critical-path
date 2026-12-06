@@ -134,7 +134,8 @@ function DiagramCanvas({ project, fitKey, selection, onSelect, onEdit }: Diagram
       // Delete Task has no confirmation, so no key on the diagram may delete anything.
       deleteKeyCode={null}
       ariaLabelConfig={ariaLabelConfig}
-      colorMode="light"
+      // React Flow 13 follows the system colour scheme by default; the app has no dark theme yet.
+      forceColorMode="light"
       // null drops React Flow's inline arrowhead colour, so arrowheads read --xy-edge-stroke like the edges.
       defaultMarkerColor={null}
       fitView
