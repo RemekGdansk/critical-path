@@ -157,23 +157,23 @@ None. The roadmap format is unchanged.
 
 #### Automated
 
-- [x] 1.1 Fixture table passes: `npx vitest run scripts/roadmap/stale-issues.test.ts`
-- [x] 1.2 Whole suite passes: `npm test`
-- [x] 1.3 Lint passes: `npm run lint`
-- [x] 1.4 Type check passes: `npx astro check`
+- [x] 1.1 Fixture table passes: `npx vitest run scripts/roadmap/stale-issues.test.ts` — b0f4c01
+- [x] 1.2 Whole suite passes: `npm test` — b0f4c01
+- [x] 1.3 Lint passes: `npm run lint` — b0f4c01
+- [x] 1.4 Type check passes: `npx astro check` — b0f4c01
 
 #### Manual
 
-- [x] 1.5 The fixture roadmap and expected verdicts read as written from S-10's Outcome, not copied from module output
+- [x] 1.5 The fixture roadmap and expected verdicts read as written from S-10's Outcome, not copied from module output — b0f4c01
 
 ### Phase 2: Wire it into the sync
 
 #### Automated
 
-- [ ] 2.1 Script parses: `node --check scripts/sync-roadmap.mjs`
-- [ ] 2.2 Whole suite passes: `npm test`
-- [ ] 2.3 Lint passes: `npm run lint`
+- [x] 2.1 Script parses: `node --check scripts/sync-roadmap.mjs`
+- [x] 2.2 Whole suite passes: `npm test`
+- [x] 2.3 Lint passes: `npm run lint`
 
 #### Manual
 
-- [ ] 2.4 `node scripts/sync-roadmap.mjs --dry-run` (with `gh` authenticated) prints no warning for the nine M-1 issues, prints the skipped-count line, and plans no other changes than before
+- [x] 2.4 `node scripts/sync-roadmap.mjs --dry-run` (with `gh` authenticated) prints no warning for the nine M-1 issues, prints the skipped-count line, and plans no other changes than before
