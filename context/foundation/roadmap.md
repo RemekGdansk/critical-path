@@ -45,11 +45,11 @@ Early-stage project planning needs near-zero-friction task capture, with details
 
 ## At a glance
 
-| ID   | Change ID                        | Outcome (user can …)                                                                          | Prerequisites | PRD refs                   | Status      |
-| ---- | -------------------------------- | --------------------------------------------------------------------------------------------- | ------------- | -------------------------- | ----------- |
-| S-09 | forecast-calculation-optional    | user can turn forecast calculation off and back on, and the setting round-trips through files | —             | MS-01, MS-02, MS-03, MS-04 | done        |
-| S-10 | roadmap-sync-skip-done-items     | maintainer can sync the roadmap without warnings for issues a closed milestone finished       | —             | MS-05                      | in-progress |
-| S-11 | unexported-changes-leave-warning | user is asked to confirm before leaving the page with unexported changes                      | —             | FR-015, MS-06              | ready       |
+| ID   | Change ID                        | Outcome (user can …)                                                                          | Prerequisites | PRD refs                   | Status |
+| ---- | -------------------------------- | --------------------------------------------------------------------------------------------- | ------------- | -------------------------- | ------ |
+| S-09 | forecast-calculation-optional    | user can turn forecast calculation off and back on, and the setting round-trips through files | —             | MS-01, MS-02, MS-03, MS-04 | done   |
+| S-10 | roadmap-sync-skip-done-items     | maintainer can sync the roadmap without warnings for issues a closed milestone finished       | —             | MS-05                      | done   |
+| S-11 | unexported-changes-leave-warning | user is asked to confirm before leaving the page with unexported changes                      | —             | FR-015, MS-06              | ready  |
 
 ## Baseline
 
@@ -91,7 +91,7 @@ None: every layer the milestone touches is present in the Baseline.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** The check exists to catch drift; skipping too much would hide a roadmap item deleted by mistake, so the exemption is limited to closed issues of items `## Done` lists.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-11: Warn before leaving with unexported changes
 
@@ -147,3 +147,4 @@ None open. Every behaviour decision for S-09 is recorded in `context/changes/for
 - **S-05: user can see the critical path(s) of remaining (not-Done) work highlighted on the diagram, and the critical-path time and total-work time of remaining work whenever the project has no Validation Warnings.** — Archived 2026-10-31 → `context/archive/2026-10-31-critical-path-highlight/`. Lesson: —.
 - **S-07: user can set a Task's Status (To Do, In Progress, Done) with a completion date for Done, and sees both Project Finish Dates recalculated from today and the actual completion dates; edits that break the Done rules or mark a Task In Progress before its predecessors are Done — directly or indirectly — are rejected with an explanation, and imported files that break them are rejected too.** — Archived 2026-11-01 → `context/archive/2026-11-01-progress-aware-forecast/`. Lesson: —.
 - **S-09: user can turn forecast calculation off for a project, see the diagram without Durations, Validation Warnings, forecast or critical-path highlight and with more room for Task names, still set Durations in the panel, turn it back on to see the forecast again, and get the setting back after export and import; files exported before import with forecast calculation on.** — Archived 2026-12-23 → `context/archive/2026-12-23-forecast-calculation-optional/`. Lesson: —.
+- **S-10: maintainer can run the roadmap sync after a milestone closes and see warnings only for real drift: an issue that is closed and whose item is listed under `## Done` raises no warning, while an issue whose item is gone from the roadmap without a `## Done` entry, or is still open, still does.** — Archived 2026-12-23 → `context/archive/2026-12-23-roadmap-sync-skip-done-items/`. Lesson: —.
