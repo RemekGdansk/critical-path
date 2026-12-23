@@ -1,0 +1,47 @@
+{
+  "version": "1.1",
+  "name": "Garden shed – sketch ✎",
+  "start": {
+    "date": "2026-09-07"
+  },
+  "finish": {},
+  "dayCountingMode": "calendar-days",
+  "forecastCalculation": false,
+  "nextTaskId": 7,
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Choose a spot",
+      "predecessors": [],
+      "duration": 1,
+      "status": "done",
+      "completionDate": "2026-09-08"
+    },
+    {
+      "id": 2,
+      "name": "Lay the base",
+      "predecessors": [1],
+      "duration": 3,
+      "status": "in-progress"
+    },
+    {
+      "id": 3,
+      "name": "Order timber",
+      "predecessors": [],
+      "status": "to-do"
+    },
+    {
+      "id": 5,
+      "name": "Build the frame",
+      "predecessors": [2, 3],
+      "duration": 4,
+      "status": "to-do"
+    },
+    {
+      "id": 6,
+      "name": "Fit the roof",
+      "predecessors": [5],
+      "status": "to-do"
+    }
+  ]
+}

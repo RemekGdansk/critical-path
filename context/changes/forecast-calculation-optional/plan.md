@@ -301,25 +301,25 @@ No stored data besides exported files. Files of version 0.1 and 1.0 import with 
 
 #### Automated
 
-- [x] 1.1 Lint passes: `npm run lint`
-- [x] 1.2 Type check passes: `npx astro check`
-- [x] 1.3 Domain tests pass: `npx vitest run src/lib/services/`
+- [x] 1.1 Lint passes: `npm run lint` — feeecc8
+- [x] 1.2 Type check passes: `npx astro check` — feeecc8
+- [x] 1.3 Domain tests pass: `npx vitest run src/lib/services/` — feeecc8
 
 #### Manual
 
-- [x] 1.4 The PRD and PROJECT_RULES text uses "forecast calculation" only, with no "duration calculation"
+- [x] 1.4 The PRD and PROJECT_RULES text uses "forecast calculation" only, with no "duration calculation" — feeecc8
 
 ### Phase 2: Project file version 1.1
 
 #### Automated
 
-- [ ] 2.1 File contract tests pass: `npx vitest run src/lib/services/project-file.test.ts`
-- [ ] 2.2 Whole suite passes: `npm test`
-- [ ] 2.3 Type check passes: `npx astro check`
+- [x] 2.1 File contract tests pass: `npx vitest run src/lib/services/project-file.test.ts`
+- [x] 2.2 Whole suite passes: `npm test`
+- [x] 2.3 Type check passes: `npx astro check`
 
 #### Manual
 
-- [ ] 2.4 `project-file-1.1.json` reads as a plausible hand-edited project file and was written by hand, not by the exporter
+- [x] 2.4 `project-file-1.1.json` reads as a plausible hand-edited project file and was written by hand, not by the exporter
 
 ### Phase 3: Planner UI
 

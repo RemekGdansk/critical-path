@@ -146,10 +146,9 @@ describe("edit sequences", () => {
             // The file module's shape stage is a second check of the model shape and the Task id caps,
             // independent of the guardian, and the round-trip pins the serializer for every reachable Project.
             // The import runs with the edits' today, so every completion date is still on or before it.
-            // The file does not hold forecast calculation yet, so an imported project has it on.
             expect(parseProjectFile(serializeProject(result.project), CONTEXT)).toStrictEqual({
               ok: true,
-              project: { ...result.project, forecastCalculation: true },
+              project: result.project,
             });
             // The planner renders both on every accepted project; a throw there blanks it.
             for (const today of RENDER_TODAYS) forecast(result.project, today);

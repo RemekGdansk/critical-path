@@ -1,6 +1,8 @@
 // The project file: the only place that knows the file format. Export writes
-// version 1.0, the MVP schema; import reads 1.0 and 0.1, which share one schema
-// (1.0 adds, removes and reorders no key). Export writes JSON whose every byte
+// version 1.1, which adds forecastCalculation after dayCountingMode; import reads
+// 1.1, 1.0 and 0.1, where 1.0 and 0.1 share one schema (1.0 adds, removes and
+// reorders no key) without forecastCalculation, so a project from either has
+// forecast calculation on. Export writes JSON whose every byte
 // the app controls, in a fixed key order, so a re-export is byte-identical, and
 // Prettier leaves it as it is while each predecessors list fits in 120 columns
 // (see taskLines). Import runs a pipeline of stages, each assuming the previous
@@ -20,7 +22,7 @@ import {
 } from "@/lib/services/project";
 import type { Finish, Project, Start, Task, TaskId } from "@/types";
 
-export const PROJECT_FILE_VERSION = "1.0";
+export const PROJECT_FILE_VERSION = "1.1";
 
 export type ProjectFileRule = "file-not-json" | "file-not-a-project" | "file-version-newer" | "duplicate-task-id";
 
@@ -69,7 +71,7 @@ function taskLines(task: Task, indent: string): string[] {
 }
 
 /**
- * The project as version-1.0 JSON: keys in the fixed file order, absent fields
+ * The project as version-1.1 JSON: keys in the fixed file order, absent fields
  * left out, two-space indentation, LF line endings and one trailing newline.
  * Non-ASCII characters are written as they are (the file is UTF-8).
  */
@@ -82,6 +84,7 @@ export function serializeProject(project: Project): string {
     ["start", objectLines(startEntries, "  ")],
     ["finish", ["{}"]],
     ["dayCountingMode", [JSON.stringify(project.dayCountingMode)]],
+    ["forecastCalculation", [String(project.forecastCalculation)]],
     ["nextTaskId", [String(project.nextTaskId)]],
   );
   if (project.tasks.length === 0) {
@@ -172,8 +175,8 @@ function keyPath(path: string, key: string): string {
 
 // --- Stage 2: version
 
-// Every version an app build has written, all with the one schema below; no other spelling is read.
-const READ_VERSIONS: readonly string[] = ["0.1", PROJECT_FILE_VERSION];
+// Every version an app build has written; no other spelling is read. Their root keys are in rootKeys.
+const READ_VERSIONS: readonly string[] = ["0.1", "1.0", PROJECT_FILE_VERSION];
 
 // A canonical `major` or `major.minor`: digits only, no leading zeros.
 const VERSION = /^(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*))?$/;
@@ -189,11 +192,12 @@ function versionParts(version: string): readonly [number, number] | undefined {
 // The version written, which a newer one is compared against; the version rows fail at once if it is not canonical.
 const WRITTEN_VERSION_PARTS = versionParts(PROJECT_FILE_VERSION) ?? [Infinity, Infinity];
 
-function checkVersion(root: JsonObject): void {
+/** The version the file has, when it is one this app reads. */
+function checkVersion(root: JsonObject): string {
   if (!Object.hasOwn(root, "version")) notAProject("version is missing");
   const version = root.version;
   if (typeof version !== "string") notAProject(`version must be text, not ${jsonType(version)}`);
-  if (READ_VERSIONS.includes(version)) return;
+  if (READ_VERSIONS.includes(version)) return version;
 
   // Numerically above the written version is newer. Anything else is not a version this
   // app reads, including a canonical one no build wrote ("1", "0.2", "0.0").
@@ -249,7 +253,23 @@ function checkStartAndFinish(root: JsonObject): void {
 
 // --- Stage 3b: strict shape and types
 
-const ROOT_KEYS = ["version", "name", "start", "finish", "dayCountingMode", "nextTaskId", "tasks"];
+// The root keys of 0.1 and 1.0; 1.1 adds forecastCalculation.
+const ROOT_KEYS_1_0 = ["version", "name", "start", "finish", "dayCountingMode", "nextTaskId", "tasks"];
+const ROOT_KEYS_1_1 = [
+  "version",
+  "name",
+  "start",
+  "finish",
+  "dayCountingMode",
+  "forecastCalculation",
+  "nextTaskId",
+  "tasks",
+];
+
+/** Whether a file of this read version holds forecastCalculation: from 1.1 on. */
+function holdsForecastCalculation(version: string): boolean {
+  return version !== "0.1" && version !== "1.0";
+}
 const START_KEYS = ["date"];
 const TASK_KEYS = ["id", "name", "predecessors", "duration", "status", "completionDate"];
 
@@ -323,19 +343,28 @@ function readTask(value: unknown, path: string): Task {
   return task;
 }
 
-function readProject(root: JsonObject): Project {
-  readObject(root, "", ROOT_KEYS);
+function readBoolean(value: unknown, path: string): boolean {
+  if (typeof value !== "boolean") notAProject(`${path} must be true or false, not ${jsonType(value)}`);
+  return value;
+}
+
+function readProject(root: JsonObject, version: string): Project {
+  const holdsSetting = holdsForecastCalculation(version);
+  readObject(root, "", holdsSetting ? ROOT_KEYS_1_1 : ROOT_KEYS_1_0);
   const name = Object.hasOwn(root, "name") ? readText(root.name, "name") : undefined;
   const start = readStart(required(root, "", "start"));
   const finish = readFinish(required(root, "", "finish"));
   const dayCountingMode = readOneOf(required(root, "", "dayCountingMode"), "dayCountingMode", DAY_COUNTING_MODES);
+  // A file older than 1.1 has no setting: its project was forecast, so forecast calculation is on.
+  const forecastCalculation = holdsSetting
+    ? readBoolean(required(root, "", "forecastCalculation"), "forecastCalculation")
+    : true;
   const nextTaskId = readPositiveWholeNumber(required(root, "", "nextTaskId"), "nextTaskId", MAX_NEXT_TASK_ID);
   const tasksValue = required(root, "", "tasks");
   if (!Array.isArray(tasksValue)) notAProject(`tasks must be a list, not ${jsonType(tasksValue)}`);
   const tasks = tasksValue.map((task: unknown, index) => readTask(task, `tasks[${index}]`));
 
-  // No file version holds the setting yet, so every imported project has forecast calculation on.
-  const project: Project = { start, finish, dayCountingMode, forecastCalculation: true, nextTaskId, tasks };
+  const project: Project = { start, finish, dayCountingMode, forecastCalculation, nextTaskId, tasks };
   if (name !== undefined) project.name = name;
   return project;
 }
@@ -370,9 +399,9 @@ function checkUniqueIds(project: Project): void {
 
 function importProject(data: unknown, context: EditContext): CheckedProject {
   if (!isObject(data)) notAProject(`it must hold a JSON object, not ${jsonType(data)}`);
-  checkVersion(data);
+  const version = checkVersion(data);
   checkStartAndFinish(data);
-  const project = normalise(readProject(data));
+  const project = normalise(readProject(data, version));
   checkUniqueIds(project);
   const result = checkProject(project, context);
   if (!result.ok) fail(result.error.rule, result.error.message);
@@ -380,7 +409,7 @@ function importProject(data: unknown, context: EditContext): CheckedProject {
 }
 
 /**
- * The project a version-1.0 or version-0.1 file holds (one schema), or the
+ * The project a version-1.1, 1.0 or 0.1 file holds, or the
  * first error that stops it from being imported. An accepted project holds
  * every model invariant (unique Task ids in ascending order, sorted and unique
  * predecessors, `nextTaskId` above every id) and no Validation Error; it may
