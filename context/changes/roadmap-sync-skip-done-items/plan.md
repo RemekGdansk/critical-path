@@ -157,14 +157,14 @@ None. The roadmap format is unchanged.
 
 #### Automated
 
-- [ ] 1.1 Fixture table passes: `npx vitest run scripts/roadmap/stale-issues.test.ts`
-- [ ] 1.2 Whole suite passes: `npm test`
-- [ ] 1.3 Lint passes: `npm run lint`
-- [ ] 1.4 Type check passes: `npx astro check`
+- [x] 1.1 Fixture table passes: `npx vitest run scripts/roadmap/stale-issues.test.ts`
+- [x] 1.2 Whole suite passes: `npm test`
+- [x] 1.3 Lint passes: `npm run lint`
+- [x] 1.4 Type check passes: `npx astro check`
 
 #### Manual
 
-- [ ] 1.5 The fixture roadmap and expected verdicts read as written from S-10's Outcome, not copied from module output
+- [x] 1.5 The fixture roadmap and expected verdicts read as written from S-10's Outcome, not copied from module output
 
 ### Phase 2: Wire it into the sync
 
