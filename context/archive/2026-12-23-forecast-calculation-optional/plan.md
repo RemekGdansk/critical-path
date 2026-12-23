@@ -301,48 +301,48 @@ No stored data besides exported files. Files of version 0.1 and 1.0 import with 
 
 #### Automated
 
-- [x] 1.1 Lint passes: `npm run lint` — feeecc8
-- [x] 1.2 Type check passes: `npx astro check` — feeecc8
-- [x] 1.3 Domain tests pass: `npx vitest run src/lib/services/` — feeecc8
+- [x] 1.1 Lint passes: `npm run lint` — b17fa74
+- [x] 1.2 Type check passes: `npx astro check` — b17fa74
+- [x] 1.3 Domain tests pass: `npx vitest run src/lib/services/` — b17fa74
 
 #### Manual
 
-- [x] 1.4 The PRD and PROJECT_RULES text uses "forecast calculation" only, with no "duration calculation" — feeecc8
+- [x] 1.4 The PRD and PROJECT_RULES text uses "forecast calculation" only, with no "duration calculation" — b17fa74
 
 ### Phase 2: Project file version 1.1
 
 #### Automated
 
-- [x] 2.1 File contract tests pass: `npx vitest run src/lib/services/project-file.test.ts` — 8122144
-- [x] 2.2 Whole suite passes: `npm test` — 8122144
-- [x] 2.3 Type check passes: `npx astro check` — 8122144
+- [x] 2.1 File contract tests pass: `npx vitest run src/lib/services/project-file.test.ts` — b17fa74
+- [x] 2.2 Whole suite passes: `npm test` — b17fa74
+- [x] 2.3 Type check passes: `npx astro check` — b17fa74
 
 #### Manual
 
-- [x] 2.4 `project-file-1.1.json` reads as a plausible hand-edited project file and was written by hand, not by the exporter — 8122144
+- [x] 2.4 `project-file-1.1.json` reads as a plausible hand-edited project file and was written by hand, not by the exporter — b17fa74
 
 ### Phase 3: Planner UI
 
 #### Automated
 
-- [x] 3.1 Lint passes: `npm run lint` — 483541c
-- [x] 3.2 Type check passes: `npx astro check` — 483541c
-- [x] 3.3 Whole suite passes: `npm test` — 483541c
-- [x] 3.4 `package.json` has `@radix-ui/react-switch` and no `cn` dependency: `node -e "const p=require('./package.json');process.exit(p.dependencies['@radix-ui/react-switch']&&!p.dependencies.cn?0:1)"` — 483541c
+- [x] 3.1 Lint passes: `npm run lint` — b17fa74
+- [x] 3.2 Type check passes: `npx astro check` — b17fa74
+- [x] 3.3 Whole suite passes: `npm test` — b17fa74
+- [x] 3.4 `package.json` has `@radix-ui/react-switch` and no `cn` dependency: `node -e "const p=require('./package.json');process.exit(p.dependencies['@radix-ui/react-switch']&&!p.dependencies.cn?0:1)"` — b17fa74
 
 #### Manual
 
-- [x] 3.5 Kitchen sink (`npm run dev`, `/kitchen-sink`): in every state, on and off, the In Progress and Done icons sit in front of the name and To Do has none; the off state shows two-line names, the Done line, no warning colour and no critical colour — 483541c
-- [x] 3.6 The switch is reachable by keyboard, shows the visible focus ring and toggles with Space — 483541c
+- [x] 3.5 Kitchen sink (`npm run dev`, `/kitchen-sink`): in every state, on and off, the In Progress and Done icons sit in front of the name and To Do has none; the off state shows two-line names, the Done line, no warning colour and no critical colour — b17fa74
+- [x] 3.6 The switch is reachable by keyboard, shows the visible focus ring and toggles with Space — b17fa74
 
 ### Phase 4: Built app and gates
 
 #### Automated
 
-- [x] 4.1 E2E passes: `npm run test:e2e` — f7dbcc5
-- [x] 4.2 Full gate passes: `npm run lint && npx astro check && npm test && npm run build && npm run check:csp` — f7dbcc5
+- [x] 4.1 E2E passes: `npm run test:e2e` — b17fa74
+- [x] 4.2 Full gate passes: `npm run lint && npx astro check && npm test && npm run build && npm run check:csp` — b17fa74
 
 #### Manual
 
-- [x] 4.3 `npm run build && npm run preview`: toggling shows no CSP error in the console — f7dbcc5
-- [x] 4.4 A long Task name reads over two lines with forecast calculation off and on one truncated line with it on — f7dbcc5
+- [x] 4.3 `npm run build && npm run preview`: toggling shows no CSP error in the console — b17fa74
+- [x] 4.4 A long Task name reads over two lines with forecast calculation off and on one truncated line with it on — b17fa74
