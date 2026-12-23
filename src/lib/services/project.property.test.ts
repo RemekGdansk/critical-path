@@ -16,6 +16,7 @@ import {
   renameTask,
   setDayCountingMode,
   setDuration,
+  setForecastCalculation,
   setCompletionDate,
   setProjectName,
   setStartDate,
@@ -94,6 +95,7 @@ const steps = fc.oneof(
     weight: 1,
     arbitrary: fc.record({ edit: fc.constant("setDayCountingMode"), mode: fc.constantFrom(...DAY_COUNTING_MODES) }),
   },
+  { weight: 1, arbitrary: fc.record({ edit: fc.constant("setForecastCalculation"), enabled: fc.boolean() }) },
 );
 
 type Step = typeof steps extends fc.Arbitrary<infer S> ? S : never;
@@ -118,6 +120,8 @@ function apply(project: CheckedProject, step: Step): EditResult {
       return setStartDate(project, step.input, CONTEXT);
     case "setDayCountingMode":
       return setDayCountingMode(project, step.mode, CONTEXT);
+    case "setForecastCalculation":
+      return setForecastCalculation(project, step.enabled, CONTEXT);
     case "setStatus":
       return setStatus(project, step.taskId, step.status, CONTEXT);
     case "setCompletionDate":
@@ -128,8 +132,8 @@ function apply(project: CheckedProject, step: Step): EditResult {
 describe("edit sequences", () => {
   // Every edit ends in the guardian, which throws ProjectInvariantBreach on a
   // broken model shape, so a sequence that breaks the shape fails here too.
-  it("never accept a Validation Error or a project the forecast or diagram throws on, never throw, and leave the input unchanged when they reject", async () => {
-    await fc.assert(
+  it("never accept a Validation Error or a project the forecast or diagram throws on, never throw, and leave the input unchanged when they reject", () => {
+    fc.assert(
       // `size: "max"`: fast-check's default size would keep sequences near 10
       // edits, too short to build the Tasks a cycle attempt needs.
       fc.property(fc.array(steps, { maxLength: 40, size: "max" }), (sequence) => {
@@ -142,9 +146,10 @@ describe("edit sequences", () => {
             // The file module's shape stage is a second check of the model shape and the Task id caps,
             // independent of the guardian, and the round-trip pins the serializer for every reachable Project.
             // The import runs with the edits' today, so every completion date is still on or before it.
+            // The file does not hold forecast calculation yet, so an imported project has it on.
             expect(parseProjectFile(serializeProject(result.project), CONTEXT)).toStrictEqual({
               ok: true,
-              project: result.project,
+              project: { ...result.project, forecastCalculation: true },
             });
             // The planner renders both on every accepted project; a throw there blanks it.
             for (const today of RENDER_TODAYS) forecast(result.project, today);
@@ -158,7 +163,7 @@ describe("edit sequences", () => {
       // A fixed seed keeps the gate deterministic. To explore new sequences
       // locally, drop `seed`: a failure prints the seed and path that replay it.
       // 1000 runs, not fewer: this seed first reaches an all-Done weekdays project
-      // with a Saturday completion date (the addWeekdays throw) at run 360.
+      // with a Saturday completion date (the addWeekdays throw) at run 180.
       { seed: 20261019, numRuns: 1000 },
     );
   });

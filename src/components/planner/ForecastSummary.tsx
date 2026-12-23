@@ -112,7 +112,7 @@ function WithheldWarning({
 
 /**
  * Both Project Finish Dates and the remaining-work times, or why they are
- * withheld, at the right of the header: always visible whatever is selected,
+ * withheld, or that forecast calculation is off, at the right of the header: always visible whatever is selected,
  * and announced politely on every change.
  */
 export function ForecastSummary({ forecast, tasks, startDate }: ForecastSummaryProps) {
@@ -120,6 +120,8 @@ export function ForecastSummary({ forecast, tasks, startDate }: ForecastSummaryP
     <div role="status" className="flex max-w-xl flex-col items-end gap-1 text-right text-sm">
       {tasks.length === 0 ? (
         <p className="text-muted-foreground">Add Tasks to see a forecast.</p>
+      ) : forecast.kind === "off" ? (
+        <p className="text-muted-foreground">Forecast calculation is off.</p>
       ) : forecast.kind === "withheld" ? (
         <>
           <WithheldWarning forecast={forecast} tasks={tasks} />

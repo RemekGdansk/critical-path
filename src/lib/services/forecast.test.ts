@@ -10,6 +10,7 @@ import {
   type EditResult,
   setCompletionDate,
   setDuration,
+  setForecastCalculation,
   setStartDate,
   setStatus,
 } from "@/lib/services/project";
@@ -42,7 +43,7 @@ function withDependencies(project: CheckedProject, ...pairs: [TaskId, TaskId][])
 
 /** Both Project Finish Dates as plain strings, for compact assertions. */
 function finishDates(result: Forecast): [string, string] {
-  if (result.kind !== "forecast") throw new Error("Expected a forecast, got withheld");
+  if (result.kind !== "forecast") throw new Error(`Expected a forecast, got ${result.kind}`);
   const show = (date: typeof result.resourceConstrainedProjectFinishDate) =>
     date.kind === "date" ? date.date : "beyond-year-9999";
   return [show(result.resourceUnconstrainedProjectFinishDate), show(result.resourceConstrainedProjectFinishDate)];
@@ -76,6 +77,11 @@ function withDone(project: CheckedProject, ...done: [TaskId, string][]): Checked
 /** START → A (5) → B (3), both To Do, built through the edit functions; an empty START date leaves it unset. */
 function aThenB(startDate: string): CheckedProject {
   return withDependencies(projectWith(startDate, ["A", "5"], ["B", "3"]), [1, 2]);
+}
+
+/** `project` with forecast calculation turned off, through the edit. */
+function off(project: CheckedProject): CheckedProject {
+  return accepted(setForecastCalculation(project, false, CONTEXT));
 }
 
 /** `project` counting weekdays (Mon–Fri) instead of calendar days. */
@@ -462,6 +468,29 @@ describe("forecast", () => {
 
   describe("every Task Done", () => {
     it.each(allTasksDoneExamples)("$rule", expectForecast);
+  });
+
+  // PRD FR-020: while forecast calculation is off, nothing is forecast, whatever the Durations and Statuses.
+  describe("forecast calculation off", () => {
+    const offRows: { case: string; project: CheckedProject }[] = [
+      { case: "a not-Done Task without a Duration", project: projectWith("2026-09-01", ["A", "5"], ["B", ""]) },
+      { case: "every Duration set", project: aThenB("2026-09-01") },
+      { case: "every Task Done", project: withDone(aThenB("2026-09-01"), [1, "2026-09-02"], [2, "2026-09-04"]) },
+      { case: "no Tasks", project: projectWith("2026-09-01") },
+    ];
+
+    it.each(offRows)("is off with $case", ({ project }) => {
+      expect(forecast(off(project), "2026-08-20")).toStrictEqual({ kind: "off" });
+    });
+
+    it.each([
+      { case: "a forecast", project: aThenB("2026-09-01") },
+      { case: "a withheld forecast", project: projectWith("2026-09-01", ["A", "5"], ["B", ""]) },
+    ])("gives back $case once turned on again", ({ project }) => {
+      const before = forecast(project, "2026-08-20");
+      const onAgain = accepted(setForecastCalculation(off(project), true, CONTEXT));
+      expect(forecast(onAgain, "2026-08-20")).toStrictEqual(before);
+    });
   });
 
   it("gives the base date for both when there are no Tasks", () => {

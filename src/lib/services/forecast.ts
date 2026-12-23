@@ -1,7 +1,8 @@
 // The forecast: the Resource-Unconstrained Project Finish Date (the end of the
 // longest path through the remaining work, unlimited parallelism) and the
 // Resource-Constrained Project Finish Date (all remaining work one after
-// another, parallelism 1), or neither while a Validation Warning exists.
+// another, parallelism 1), or neither while a Validation Warning exists or
+// while forecast calculation is off.
 // Durations count calendar days or weekdays (Mon–Fri), per the project's
 // dayCountingMode; in weekdays mode a base date on a weekend moves to Monday.
 // Once every Task is Done, both are the latest completion date.
@@ -29,6 +30,8 @@ export interface ForecastBaseDate {
 }
 
 export type Forecast =
+  /** Forecast calculation is off: nothing is forecast, whatever the Durations. */
+  | { kind: "off" }
   | { kind: "withheld"; warnings: ValidationWarning[] }
   | ({
       kind: "forecast";
@@ -120,10 +123,14 @@ function forecastDate(mode: DayCountingMode, baseDate: string, time: RemainingWo
  * Task is Done, both are the base date, the latest completion date, with no
  * day counting: in weekdays mode that date may be a Saturday or Sunday.
  *
+ * While forecast calculation is off, `off`, without scheduling anything.
+ *
  * Takes a `CheckedProject`: the guardian has ruled out a cycle and a malformed
  * START date, the two things this would otherwise throw on.
  */
 export function forecast(project: CheckedProject, today: string): Forecast {
+  // Decided before remainingWork, which would otherwise schedule the remaining work or withhold it.
+  if (!project.forecastCalculation) return { kind: "off" };
   const schedule = remainingWork(project);
   // remainingWork is withheld exactly while validationWarnings finds one.
   if (schedule.kind === "withheld") return { kind: "withheld", warnings: validationWarnings(project) };

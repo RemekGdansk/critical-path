@@ -49,6 +49,7 @@ const GOLDEN_1_0_PROJECT: Project = {
   start: { date: "2026-09-01" },
   finish: {},
   dayCountingMode: "weekdays",
+  forecastCalculation: true,
   nextTaskId: 8,
   tasks: [
     { id: 1, name: "Survey", predecessors: [], duration: 2, status: "done", completionDate: "2026-09-03" },
@@ -68,6 +69,7 @@ const GOLDEN_PROJECT: Project = {
   start: { date: "2026-11-02" },
   finish: {},
   dayCountingMode: "calendar-days",
+  forecastCalculation: true,
   nextTaskId: 7,
   tasks: [
     { id: 1, name: "Design", predecessors: [], duration: 3, status: "to-do" },
@@ -85,6 +87,7 @@ const GOLDEN_WEEKDAYS_PROJECT: Project = {
   start: { date: "2026-10-17" },
   finish: {},
   dayCountingMode: "weekdays",
+  forecastCalculation: true,
   nextTaskId: 5,
   tasks: [
     { id: 1, name: "Pack", predecessors: [], duration: 2, status: "to-do" },
@@ -173,6 +176,7 @@ function baseProject(): Project {
     start: { date: "2026-11-02" },
     finish: {},
     dayCountingMode: "calendar-days",
+    forecastCalculation: true,
     nextTaskId: 4,
     tasks: [
       { id: 1, name: "Design", predecessors: [], duration: 3, status: "to-do" },

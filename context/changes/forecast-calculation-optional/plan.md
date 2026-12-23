@@ -301,13 +301,13 @@ No stored data besides exported files. Files of version 0.1 and 1.0 import with 
 
 #### Automated
 
-- [ ] 1.1 Lint passes: `npm run lint`
-- [ ] 1.2 Type check passes: `npx astro check`
-- [ ] 1.3 Domain tests pass: `npx vitest run src/lib/services/`
+- [x] 1.1 Lint passes: `npm run lint`
+- [x] 1.2 Type check passes: `npx astro check`
+- [x] 1.3 Domain tests pass: `npx vitest run src/lib/services/`
 
 #### Manual
 
-- [ ] 1.4 The PRD and PROJECT_RULES text uses "forecast calculation" only, with no "duration calculation"
+- [x] 1.4 The PRD and PROJECT_RULES text uses "forecast calculation" only, with no "duration calculation"
 
 ### Phase 2: Project file version 1.1
 

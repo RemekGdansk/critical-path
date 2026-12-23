@@ -28,6 +28,7 @@ import {
   type EditResult,
   setCompletionDate,
   setDuration,
+  setForecastCalculation,
   setStatus,
 } from "@/lib/services/project";
 import type { Project, TaskId } from "@/types";
@@ -407,6 +408,65 @@ describe("Status", () => {
       status: "to-do",
       accessibleName: "B, no Duration (Validation Warning)",
     });
+  });
+});
+
+// PRD FR-020: while forecast calculation is off, a node shows no Duration, no
+// Task is warned and nothing is critical; its accessible name is the name and
+// the Status only. Expected values are derived by hand from the PRD.
+describe("forecast calculation off", () => {
+  function off(project: CheckedProject): CheckedProject {
+    return accepted(setForecastCalculation(project, false, CONTEXT));
+  }
+
+  it("shows no Duration, warns no Task and names each Task by its name and Status only", () => {
+    // A (5) Done → B (3) In Progress; C without a Duration and D (2), both To Do.
+    let project = withDependencies(projectWithDurations(["A", "5"], ["B", "3"], ["C", ""], ["D", "2"]), [1, 2]);
+    project = accepted(setStatus(doneOn(project, 1, "2026-09-03"), 2, "in-progress", CONTEXT));
+    const { nodes } = projectDiagram(off(project));
+
+    const expected: [string, string, string][] = [
+      ["1", "done", "A, Done on 2026-09-03"],
+      ["2", "in-progress", "B, In Progress"],
+      ["3", "to-do", "C"],
+      ["4", "to-do", "D"],
+    ];
+    for (const [id, status, accessibleName] of expected) {
+      const node = nodeById(nodes, id);
+      expect(node).toMatchObject({
+        status,
+        durationMissing: false,
+        critical: false,
+        forecastCalculation: false,
+        accessibleName,
+      });
+      expect(node).not.toHaveProperty("durationText");
+    }
+  });
+
+  it("marks no Task or edge critical, even with every Duration set", () => {
+    // A (5) → B (3) and C (1): A → B would be the critical path with forecast calculation on.
+    const { nodes, edges } = projectDiagram(
+      off(withDependencies(projectWithDurations(["A", "5"], ["B", "3"], ["C", "1"]), [1, 2])),
+    );
+    for (const node of nodes) if (node.kind === "task") expect(node.critical).toBe(false);
+    expect(edges.map((edge) => [edge.id, edge.critical])).toEqual([
+      ["start->1", false],
+      ["1->2", false],
+      ["start->3", false],
+      ["2->finish", false],
+      ["3->finish", false],
+    ]);
+  });
+
+  it.each([
+    { case: "a critical path", project: withDependencies(projectWithDurations(["A", "5"], ["B", "3"]), [1, 2]) },
+    { case: "a Validation Warning", project: projectWithDurations(["A", "5"], ["B", ""]) },
+  ])("gives back the same Diagram with $case once turned on again", ({ project }) => {
+    const before = projectDiagram(project);
+    for (const node of before.nodes) if (node.kind === "task") expect(node.forecastCalculation).toBe(true);
+    const onAgain = accepted(setForecastCalculation(off(project), true, CONTEXT));
+    expect(projectDiagram(onAgain)).toStrictEqual(before);
   });
 });
 

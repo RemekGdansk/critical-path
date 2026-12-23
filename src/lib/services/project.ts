@@ -186,7 +186,7 @@ function replaceTask(project: Project, updated: Task): Project {
 
 export function createEmptyProject(context: EditContext): CheckedProject {
   return toCheckedProject(
-    { start: {}, finish: {}, dayCountingMode: "calendar-days", nextTaskId: 1, tasks: [] },
+    { start: {}, finish: {}, dayCountingMode: "calendar-days", forecastCalculation: true, nextTaskId: 1, tasks: [] },
     context,
   );
 }
@@ -352,6 +352,16 @@ export function isDayCountingMode(value: string): value is DayCountingMode {
 export function setDayCountingMode(project: CheckedProject, mode: DayCountingMode, context: EditContext): EditResult {
   if (project.dayCountingMode === mode) return accept(project, context);
   return accept({ ...project, dayCountingMode: mode }, context);
+}
+
+/**
+ * Turns forecast calculation on or off. Either suits any project: Durations,
+ * Statuses and the START date are kept as they are, so turning it back on
+ * forecasts the same project again.
+ */
+export function setForecastCalculation(project: CheckedProject, enabled: boolean, context: EditContext): EditResult {
+  if (project.forecastCalculation === enabled) return accept(project, context);
+  return accept({ ...project, forecastCalculation: enabled }, context);
 }
 
 /** Every Task Status, in the order the Status select lists them. */

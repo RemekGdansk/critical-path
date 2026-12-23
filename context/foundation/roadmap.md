@@ -44,10 +44,10 @@ Early-stage project planning needs near-zero-friction task capture, with details
 
 ## At a glance
 
-| ID   | Change ID                     | Outcome (user can …)                                                                          | Prerequisites | PRD refs                   | Status   |
-| ---- | ----------------------------- | --------------------------------------------------------------------------------------------- | ------------- | -------------------------- | -------- |
-| S-09 | forecast-calculation-optional | user can turn forecast calculation off and back on, and the setting round-trips through files | —             | MS-01, MS-02, MS-03, MS-04 | planning |
-| S-10 | roadmap-sync-skip-done-items  | maintainer can sync the roadmap without warnings for issues a closed milestone finished       | —             | MS-05                      | ready    |
+| ID   | Change ID                     | Outcome (user can …)                                                                          | Prerequisites | PRD refs                   | Status      |
+| ---- | ----------------------------- | --------------------------------------------------------------------------------------------- | ------------- | -------------------------- | ----------- |
+| S-09 | forecast-calculation-optional | user can turn forecast calculation off and back on, and the setting round-trips through files | —             | MS-01, MS-02, MS-03, MS-04 | in-progress |
+| S-10 | roadmap-sync-skip-done-items  | maintainer can sync the roadmap without warnings for issues a closed milestone finished       | —             | MS-05                      | ready       |
 
 ## Baseline
 
@@ -77,7 +77,7 @@ None: every layer the milestone touches is present in the Baseline.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** The project file version moves from `"1.0"` to `"1.1"`: every shipped golden file must still import (to forecast calculation on), and the new field must round-trip exactly, per the PRD Guardrails; the PRD's missing-Duration Validation Warning rule and FR-009 change with it.
-- **Status:** planning
+- **Status:** in-progress
 
 ### S-10: Quiet roadmap sync for finished items
 

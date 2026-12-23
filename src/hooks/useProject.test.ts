@@ -503,7 +503,14 @@ describe("useProject: the previous project", () => {
 describe("useProject: only a checked project gets in", () => {
   // The doors are closed by type, so `npx astro check` is the assertion here:
   // each @ts-expect-error fails the type check if the line after it compiles.
-  const plain: Project = { start: {}, finish: {}, dayCountingMode: "calendar-days", nextTaskId: 1, tasks: [] };
+  const plain: Project = {
+    start: {},
+    finish: {},
+    dayCountingMode: "calendar-days",
+    forecastCalculation: true,
+    nextTaskId: 1,
+    tasks: [],
+  };
 
   it("takes a parsed file or a new empty project, never a plain Project", () => {
     // @ts-expect-error -- a plain Project is not checked

@@ -433,6 +433,7 @@ function cyclicProject(name: string | undefined): CheckedProject {
     start: { date: "2999-01-01" },
     finish: {},
     dayCountingMode: "calendar-days",
+    forecastCalculation: true,
     nextTaskId: 3,
     tasks: [
       { id: 1, name: "A", predecessors: [2], duration: 5, status: "to-do" },

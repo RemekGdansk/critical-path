@@ -55,12 +55,13 @@ export function Diagram(props: DiagramProps) {
  * applied in a second, cheap pass.
  */
 function DiagramCanvas({ project, fitKey, selection, onSelect, onEdit }: DiagramProps) {
-  const { tasks, dayCountingMode } = project;
+  const { tasks, dayCountingMode, forecastCalculation } = project;
   // The mode is a dependency too: it sets the unit in each node's text and accessible name.
+  // So is forecast calculation: it decides the Durations, warnings and critical path shown.
   const flow = useMemo(() => {
-    const laidOut = layoutDiagram(projectDiagram({ tasks, dayCountingMode }), layoutEngine);
+    const laidOut = layoutDiagram(projectDiagram({ tasks, dayCountingMode, forecastCalculation }), layoutEngine);
     return { nodes: toFlowNodes(laidOut), edges: toFlowEdges(laidOut) };
-  }, [tasks, dayCountingMode]);
+  }, [tasks, dayCountingMode, forecastCalculation]);
   const startDate = project.start.date;
   // Only START and the selected Task get new objects; every other node keeps
   // its object, so React Flow does not adopt all of them again on each selection.

@@ -334,7 +334,8 @@ function readProject(root: JsonObject): Project {
   if (!Array.isArray(tasksValue)) notAProject(`tasks must be a list, not ${jsonType(tasksValue)}`);
   const tasks = tasksValue.map((task: unknown, index) => readTask(task, `tasks[${index}]`));
 
-  const project: Project = { start, finish, dayCountingMode, nextTaskId, tasks };
+  // No file version holds the setting yet, so every imported project has forecast calculation on.
+  const project: Project = { start, finish, dayCountingMode, forecastCalculation: true, nextTaskId, tasks };
   if (name !== undefined) project.name = name;
   return project;
 }
