@@ -28,7 +28,7 @@ export interface ProjectActions {
   setCompletionDate: (taskId: TaskId, input: string) => EditResult;
   setStartDate: (input: string) => EditResult;
   setDayCountingMode: (mode: DayCountingMode) => EditResult;
-  /** Turns forecast calculation on or off; never rejected. */
+  /** Turns forecast calculation on or off; rejected only while the project already holds a Validation Error. */
   setForecastCalculation: (enabled: boolean) => EditResult;
   setProjectName: (input: string) => EditResult;
   /**

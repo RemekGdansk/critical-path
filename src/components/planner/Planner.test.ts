@@ -488,6 +488,53 @@ describe("Planner: an unreadable START date keeps the previous one", () => {
  * does in the browser.
  * Cast, not `toCheckedProject`: the guardian would refuse the cycle it exists to hold.
  */
+/**
+ * A's completion date, 2999-01-02, is after any real today: the state a clock moved back leaves, which no edit can
+ * reach (marking a Task Done takes today), so it is built by hand.
+ */
+function doneAfterTodayProject(): CheckedProject {
+  return {
+    start: { date: "2999-01-01" },
+    finish: {},
+    dayCountingMode: "calendar-days",
+    forecastCalculation: true,
+    nextTaskId: 3,
+    tasks: [
+      { id: 1, name: "A", predecessors: [], duration: 5, status: "done", completionDate: "2999-01-02" },
+      { id: 2, name: "B", predecessors: [1], duration: 3, status: "to-do" },
+    ],
+  } as CheckedProject;
+}
+
+describe("Planner: a rejected setting edit says why", () => {
+  // The fragment of the domain's completion-date-after-today wording; the rest names the real today.
+  const AFTER_TODAY = "has the completion date 2999-01-02, which is after today";
+
+  it("keeps forecast calculation on and names the completion date after today in an alert", async () => {
+    renderPlanner(undefined, doneAfterTodayProject());
+    const toggle = await screen.findByRole("switch", { name: "Forecast calculation" });
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    fireEvent.click(toggle);
+
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toContain(AFTER_TODAY);
+    expect(alert.textContent).not.toMatch(/invalid|conflict|blocked/i);
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    expect(textOf(forecastRegion())).not.toContain("Forecast calculation is off");
+  });
+
+  it("keeps the day-counting mode and names the completion date after today in an alert", async () => {
+    renderPlanner(undefined, doneAfterTodayProject());
+    const select = await screen.findByRole<HTMLSelectElement>("combobox", { name: "Day counting" });
+
+    fireEvent.change(select, { target: { value: "weekdays" } });
+
+    expect(screen.getByRole("alert").textContent).toContain(AFTER_TODAY);
+    expect(select.value).toBe("calendar-days");
+  });
+});
+
 function cyclicProject(name: string | undefined): CheckedProject {
   return {
     ...(name === undefined ? {} : { name }),

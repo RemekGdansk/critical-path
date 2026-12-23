@@ -266,9 +266,13 @@ const ROOT_KEYS_1_1 = [
   "tasks",
 ];
 
-/** Whether a file of this read version holds forecastCalculation: from 1.1 on. */
+// The read versions whose files hold forecastCalculation. An explicit list, so a version added to READ_VERSIONS
+// later fails closed (its forecastCalculation is not a known field) until it is listed here.
+const FORECAST_CALCULATION_VERSIONS: readonly string[] = ["1.1"];
+
+/** Whether a file of this read version holds forecastCalculation. */
 function holdsForecastCalculation(version: string): boolean {
-  return version !== "0.1" && version !== "1.0";
+  return FORECAST_CALCULATION_VERSIONS.includes(version);
 }
 const START_KEYS = ["date"];
 const TASK_KEYS = ["id", "name", "predecessors", "duration", "status", "completionDate"];

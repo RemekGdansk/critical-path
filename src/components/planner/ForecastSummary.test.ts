@@ -244,6 +244,8 @@ describe("ForecastSummary", () => {
   it.each([
     { case: "every Duration set", project: () => accepted(setDuration(us02WithoutDDuration(), 4, "4", CONTEXT)) },
     { case: "a Task without a Duration", project: us02WithoutDDuration },
+    // Not "Add Tasks to see a forecast.": adding Tasks brings none while it is off.
+    { case: "no Tasks", project: () => createEmptyProject(CONTEXT) },
   ])("says forecast calculation is off, with no date, warning or time, while it is off ($case)", ({ project }) => {
     const markup = renderedMarkup(accepted(setForecastCalculation(project(), false, CONTEXT)));
     const text = textOf(markup);

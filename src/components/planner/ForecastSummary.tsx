@@ -128,10 +128,11 @@ function WithheldWarning({
 export function ForecastSummary({ forecast, tasks, startDate }: ForecastSummaryProps) {
   return (
     <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-      {tasks.length === 0 ? (
-        <p className="text-muted-foreground">Add Tasks to see a forecast.</p>
-      ) : forecast.kind === "off" ? (
+      {/* Off first: with no Tasks, "Add Tasks to see a forecast." would promise one that adding Tasks does not bring. */}
+      {forecast.kind === "off" ? (
         <p className="text-muted-foreground">Forecast calculation is off.</p>
+      ) : tasks.length === 0 ? (
+        <p className="text-muted-foreground">Add Tasks to see a forecast.</p>
       ) : forecast.kind === "withheld" ? (
         <>
           <WithheldWarning forecast={forecast} tasks={tasks} />

@@ -357,7 +357,9 @@ export function setDayCountingMode(project: CheckedProject, mode: DayCountingMod
 /**
  * Turns forecast calculation on or off. Either suits any project: Durations,
  * Statuses and the START date are kept as they are, so turning it back on
- * forecasts the same project again.
+ * forecasts the same project again. Like every edit, it is rejected while the
+ * project already holds a Validation Error (a completion date after today once
+ * the clock moved back).
  */
 export function setForecastCalculation(project: CheckedProject, enabled: boolean, context: EditContext): EditResult {
   if (project.forecastCalculation === enabled) return accept(project, context);

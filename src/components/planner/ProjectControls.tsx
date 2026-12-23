@@ -15,6 +15,7 @@ import {
   type CheckedProject,
   createEmptyProject,
   DAY_COUNTING_MODES,
+  type EditResult,
   isDayCountingMode,
   PROJECT_NAME_MAX_LENGTH,
 } from "@/lib/services/project";
@@ -78,6 +79,7 @@ export function ProjectControls({
   const [draft, setDraft] = useState(name ?? "");
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [fileError, setFileError] = useState<string | undefined>(undefined);
+  const [settingError, setSettingError] = useState<string | undefined>(undefined);
   const nameRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const newProjectRef = useRef<HTMLButtonElement>(null);
@@ -87,6 +89,16 @@ export function ProjectControls({
   const nameErrorId = useId();
   const modeId = useId();
   const forecastCalculationId = useId();
+
+  /**
+   * A setting edit is rejected only while the project already holds a
+   * Validation Error, such as a completion date after today once the clock
+   * moved back: the control keeps the committed value and the alert says why,
+   * until the next setting edit is accepted.
+   */
+  function reportSetting(result: EditResult) {
+    setSettingError(result.ok ? undefined : result.error.message);
+  }
 
   function commitName() {
     if (draft === (name ?? "")) {
@@ -269,12 +281,12 @@ export function ProjectControls({
           <Label htmlFor={modeId} className="shrink-0">
             Day counting
           </Label>
-          {/* Every mode is valid for every project, so a change commits at once and is never rejected. */}
+          {/* Every mode suits every project, so a change commits at once; it is rejected, with an alert, only while the project already holds a Validation Error. */}
           <NativeSelect
             id={modeId}
             value={dayCountingMode}
             onChange={(event) => {
-              if (isDayCountingMode(event.target.value)) setDayCountingMode(event.target.value);
+              if (isDayCountingMode(event.target.value)) reportSetting(setDayCountingMode(event.target.value));
             }}
           >
             {DAY_COUNTING_MODES.map((mode) => (
@@ -288,12 +300,12 @@ export function ProjectControls({
           <Label htmlFor={forecastCalculationId} className="shrink-0">
             Forecast calculation
           </Label>
-          {/* Either setting is valid for every project, so a change commits at once and is never rejected. */}
+          {/* Either setting suits every project, so a change commits at once; it is rejected, with an alert, only while the project already holds a Validation Error. */}
           <Switch
             id={forecastCalculationId}
             checked={forecastCalculation}
             onCheckedChange={(checked) => {
-              setForecastCalculation(checked);
+              reportSetting(setForecastCalculation(checked));
             }}
           />
         </div>
@@ -301,6 +313,11 @@ export function ProjectControls({
       {fileError !== undefined && (
         <p role="alert" className="text-destructive max-w-md text-sm wrap-break-word">
           {fileError}
+        </p>
+      )}
+      {settingError !== undefined && (
+        <p role="alert" className="text-destructive max-w-md text-sm wrap-break-word">
+          {settingError}
         </p>
       )}
       <ConfirmDialog
