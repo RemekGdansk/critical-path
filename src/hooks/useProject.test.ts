@@ -429,6 +429,46 @@ describe("useProject: setDayCountingMode", () => {
   });
 });
 
+describe("useProject: setForecastCalculation", () => {
+  it("commits off, then on again, and keeps the selection", () => {
+    const project = fixture();
+    const { result } = renderHook(() => useProject(project, 1, OPTIONS));
+
+    let edit: EditResult | undefined;
+    act(() => {
+      edit = result.current.setForecastCalculation(false);
+    });
+
+    const off = { ...project, forecastCalculation: false };
+    expect(edit).toStrictEqual({ ok: true, project: off });
+    expect(result.current.project).toStrictEqual(off);
+    expect(result.current.selection).toBe(1);
+    expect(result.current.replacements).toBe(0);
+
+    act(() => {
+      edit = result.current.setForecastCalculation(true);
+    });
+
+    expect(edit).toStrictEqual({ ok: true, project });
+    expect(result.current.project).toStrictEqual(project);
+    expect(result.current.selection).toBe(1);
+  });
+
+  it("turning it on while it is on keeps the same project", () => {
+    const project = fixture();
+    const { result } = renderHook(() => useProject(project, 1, OPTIONS));
+
+    let edit: EditResult | undefined;
+    act(() => {
+      edit = result.current.setForecastCalculation(true);
+    });
+
+    expect(edit?.ok).toBe(true);
+    expect(result.current.project).toBe(project);
+    expect(result.current.hasUnexportedChanges()).toBe(false);
+  });
+});
+
 describe("useProject: the previous project", () => {
   it("an accepted edit records the project it replaced", () => {
     const project = fixture();
@@ -630,6 +670,20 @@ describe("useProject: unexported changes", () => {
     expect(result.current.hasUnexportedChanges()).toBe(true);
     act(() => {
       result.current.setDayCountingMode("calendar-days");
+    });
+
+    expect(result.current.hasUnexportedChanges()).toBe(false);
+  });
+
+  it("turning forecast calculation off is unexported, and turning it back on leaves none", () => {
+    const { result } = renderHook(() => useProject(fixture(), 1, OPTIONS));
+
+    act(() => {
+      result.current.setForecastCalculation(false);
+    });
+    expect(result.current.hasUnexportedChanges()).toBe(true);
+    act(() => {
+      result.current.setForecastCalculation(true);
     });
 
     expect(result.current.hasUnexportedChanges()).toBe(false);

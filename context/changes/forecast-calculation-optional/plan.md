@@ -313,27 +313,27 @@ No stored data besides exported files. Files of version 0.1 and 1.0 import with 
 
 #### Automated
 
-- [x] 2.1 File contract tests pass: `npx vitest run src/lib/services/project-file.test.ts`
-- [x] 2.2 Whole suite passes: `npm test`
-- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.1 File contract tests pass: `npx vitest run src/lib/services/project-file.test.ts` — 8122144
+- [x] 2.2 Whole suite passes: `npm test` — 8122144
+- [x] 2.3 Type check passes: `npx astro check` — 8122144
 
 #### Manual
 
-- [x] 2.4 `project-file-1.1.json` reads as a plausible hand-edited project file and was written by hand, not by the exporter
+- [x] 2.4 `project-file-1.1.json` reads as a plausible hand-edited project file and was written by hand, not by the exporter — 8122144
 
 ### Phase 3: Planner UI
 
 #### Automated
 
-- [ ] 3.1 Lint passes: `npm run lint`
-- [ ] 3.2 Type check passes: `npx astro check`
-- [ ] 3.3 Whole suite passes: `npm test`
-- [ ] 3.4 `package.json` has `@radix-ui/react-switch` and no `cn` dependency: `node -e "const p=require('./package.json');process.exit(p.dependencies['@radix-ui/react-switch']&&!p.dependencies.cn?0:1)"`
+- [x] 3.1 Lint passes: `npm run lint`
+- [x] 3.2 Type check passes: `npx astro check`
+- [x] 3.3 Whole suite passes: `npm test`
+- [x] 3.4 `package.json` has `@radix-ui/react-switch` and no `cn` dependency: `node -e "const p=require('./package.json');process.exit(p.dependencies['@radix-ui/react-switch']&&!p.dependencies.cn?0:1)"`
 
 #### Manual
 
-- [ ] 3.5 Kitchen sink (`npm run dev`, `/kitchen-sink`): in every state, on and off, the In Progress and Done icons sit in front of the name and To Do has none; the off state shows two-line names, the Done line, no warning colour and no critical colour
-- [ ] 3.6 The switch is reachable by keyboard, shows the visible focus ring and toggles with Space
+- [x] 3.5 Kitchen sink (`npm run dev`, `/kitchen-sink`): in every state, on and off, the In Progress and Done icons sit in front of the name and To Do has none; the off state shows two-line names, the Done line, no warning colour and no critical colour
+- [x] 3.6 The switch is reachable by keyboard, shows the visible focus ring and toggles with Space
 
 ### Phase 4: Built app and gates
 

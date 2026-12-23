@@ -19,16 +19,17 @@ import { cn } from "@/lib/utils";
 // border. A warned Task is never critical, and a Done Task is neither.
 // Selection keeps that colour and thickens it: a 3px ring in the same colour
 // (--primary on a plain node), outside the border, so the box keeps its size.
-// A warned Task also gets a "No Duration" line. A Done Task's second line is a
-// --done check and "Done" with its completion date in place of the Duration.
-// An In Progress Task keeps its Duration (or "No Duration") line, marked by a
-// dashed circle rather than the words, which do not fit beside a weekdays
-// Duration; without a warning the line is in --foreground, not muted, so it
-// reads apart from To Do on any border. A warned line keeps its warning icon
-// first and its colour, which outrank the Status, as the border does. The words
+// The first line is the Status icon, then the name: a dashed circle for In
+// Progress, a --done check for Done, and no icon for To Do. The words
 // "In Progress" are in the tooltip and in the accessible name (the domain's
-// taskAccessibleName). Either way the node keeps its two lines and its size
-// (TASK_NODE_SIZE): the second line truncates rather than wraps.
+// taskAccessibleName). The second line is the Duration in --muted-foreground,
+// whatever the Status; "No Duration" in --warning with the warning icon on a
+// warned Task; or "Done" with the completion date on a Done Task.
+// While forecast calculation is off, the domain gives no Duration and no
+// warning, so a To Do or In Progress Task has no second line, and its name
+// wraps over up to two lines instead of truncating to one; a Done Task keeps
+// its one-line name and its Done line. Either way the node keeps its size
+// (TASK_NODE_SIZE): every line truncates or clamps rather than overflowing.
 // The Duration text and the completion date come ready from the domain node;
 // nothing is formatted here.
 
@@ -46,7 +47,8 @@ const BORDER = {
 function TaskNodeComponent({ data: { node }, selected }: TaskNodeProps) {
   const done = node.status === "done";
   const inProgress = node.status === "in-progress";
-  const inProgressIcon = inProgress && <CircleDashedIcon aria-hidden="true" className="size-3 shrink-0" />;
+  // With no second line, a To Do or In Progress name may take two lines.
+  const wrapName = !node.forecastCalculation && !done;
   const border = BORDER[node.durationMissing ? "warned" : node.critical ? "critical" : done ? "done" : "plain"];
   return (
     <div
@@ -58,29 +60,25 @@ function TaskNodeComponent({ data: { node }, selected }: TaskNodeProps) {
       )}
     >
       <Handle type="target" position={Position.Left} isConnectable={false} className="opacity-0" />
-      <span className="truncate">{node.name}</span>
+      {/* The icon sits on the name's first line: mt-1 centres a 12px icon on a 20px line. */}
+      <span className="flex items-start gap-1">
+        {inProgress && <CircleDashedIcon aria-hidden="true" className="mt-1 size-3 shrink-0" />}
+        {done && <CheckIcon aria-hidden="true" className="text-done mt-1 size-3 shrink-0" />}
+        <span className={cn("min-w-0", wrapName ? "line-clamp-2 wrap-break-word" : "truncate")}>{node.name}</span>
+      </span>
       {done ? (
-        <span className="text-muted-foreground flex items-center gap-1 text-xs">
-          <CheckIcon aria-hidden="true" className="text-done size-3 shrink-0" />
-          <span className="truncate">
-            {taskStatusName("done")}
-            {node.completionDate !== undefined && ` ${node.completionDate}`}
-          </span>
+        <span className="text-muted-foreground truncate text-xs">
+          {taskStatusName("done")}
+          {node.completionDate !== undefined && ` ${node.completionDate}`}
         </span>
       ) : node.durationMissing ? (
         <span className="text-warning flex items-center gap-1 text-xs">
           <TriangleAlertIcon aria-hidden="true" className="size-3 shrink-0" />
-          {inProgressIcon}
           <span className="truncate">No Duration</span>
         </span>
       ) : (
         node.durationText !== undefined && (
-          <span
-            className={cn("flex items-center gap-1 text-xs", inProgress ? "text-foreground" : "text-muted-foreground")}
-          >
-            {inProgressIcon}
-            <span className="truncate">{node.durationText}</span>
-          </span>
+          <span className="text-muted-foreground truncate text-xs">{node.durationText}</span>
         )
       )}
       <Handle type="source" position={Position.Right} isConnectable={false} className="opacity-0" />

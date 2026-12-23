@@ -66,7 +66,11 @@ function renderPlanner(selection: PlannerProps["initialSelection"] = A_ID, proje
 function forecastRegion(): HTMLElement {
   const regions = screen
     .getAllByRole("status")
-    .filter((region) => /Project Finish Date|Validation Warning|Forecast not possible/.test(region.textContent));
+    .filter((region) =>
+      /Project Finish Date|Validation Warning|Forecast not possible|Forecast calculation is off/.test(
+        region.textContent,
+      ),
+    );
   expect(regions).toHaveLength(1);
   return regions[0];
 }
@@ -161,6 +165,63 @@ describe("Planner: the forecast follows the committed project", () => {
     expect(weekdays).not.toContain("2999-01-09");
     expect(await screen.findByRole("button", { name: "A, 5 weekdays, on the critical path" })).toBeDefined();
     expect(screen.getByLabelText("Duration (weekdays)")).toBeDefined();
+  });
+});
+
+describe("Planner: forecast calculation follows the committed setting", () => {
+  function forecastCalculationSwitch(): HTMLElement {
+    return screen.getByRole("switch", { name: "Forecast calculation" });
+  }
+
+  it("hides the forecast, the Durations and the warning while off, keeps Durations editable, and forecasts afresh once on again", async () => {
+    renderPlanner();
+    await screen.findByRole("button", { name: "A, 5 days, on the critical path" });
+    expect(forecastCalculationSwitch().getAttribute("aria-checked")).toBe("true");
+    const dated = textOf(forecastRegion());
+    expect(dated).toContain("Resource-Unconstrained Project Finish Date 2999-01-06");
+    expect(dated).toContain("Resource-Constrained Project Finish Date 2999-01-09");
+
+    fireEvent.click(forecastCalculationSwitch());
+
+    expect(forecastCalculationSwitch().getAttribute("aria-checked")).toBe("false");
+    const off = forecastRegion();
+    expect(textOf(off)).toBe("Forecast calculation is off.");
+    // Over the whole markup, so a date in an attribute such as `dateTime` counts too.
+    expect(off.outerHTML).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+    // Named by the name alone: no Duration and nothing on the critical path.
+    expect(await screen.findByRole("button", { name: "A" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "B" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: /on the critical path/ })).toBeNull();
+
+    // A missing Duration raises no Validation Warning while off.
+    commitDuration("");
+
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(textOf(forecastRegion())).toBe("Forecast calculation is off.");
+    expect(await screen.findByRole("button", { name: "A" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: /Validation Warning/ })).toBeNull();
+
+    // A Duration is still set while off: accepted, and still no date.
+    commitDuration("7");
+
+    expect(screen.queryByRole("alert")).toBeNull();
+    const stillOff = forecastRegion();
+    expect(textOf(stillOff)).toBe("Forecast calculation is off.");
+    expect(stillOff.outerHTML).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+    expect(screen.getByRole("button", { name: "A" })).toBeDefined();
+
+    fireEvent.click(forecastCalculationSwitch());
+
+    // A (7) alone is the longest chain: 2999-01-08; with no parallelism, B (3) runs after A, to 2999-01-11.
+    expect(forecastCalculationSwitch().getAttribute("aria-checked")).toBe("true");
+    const restored = textOf(forecastRegion());
+    expect(restored).toContain("Resource-Unconstrained Project Finish Date 2999-01-08");
+    expect(restored).toContain("Resource-Constrained Project Finish Date 2999-01-11");
+    expect(restored).not.toContain("2999-01-06");
+    expect(restored).not.toContain("2999-01-09");
+    expect(restored).toContain("Critical-path time 7 days · Total-work time 10 days");
+    expect(await screen.findByRole("button", { name: "A, 7 days, on the critical path" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "B, 3 days" })).toBeDefined();
   });
 });
 

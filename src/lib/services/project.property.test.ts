@@ -132,8 +132,8 @@ function apply(project: CheckedProject, step: Step): EditResult {
 describe("edit sequences", () => {
   // Every edit ends in the guardian, which throws ProjectInvariantBreach on a
   // broken model shape, so a sequence that breaks the shape fails here too.
-  it("never accept a Validation Error or a project the forecast or diagram throws on, never throw, and leave the input unchanged when they reject", () => {
-    fc.assert(
+  it("never accept a Validation Error or a project the forecast or diagram throws on, never throw, and leave the input unchanged when they reject", async () => {
+    await fc.assert(
       // `size: "max"`: fast-check's default size would keep sequences near 10
       // edits, too short to build the Tasks a cycle attempt needs.
       fc.property(fc.array(steps, { maxLength: 40, size: "max" }), (sequence) => {

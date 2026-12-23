@@ -28,6 +28,8 @@ export interface ProjectActions {
   setCompletionDate: (taskId: TaskId, input: string) => EditResult;
   setStartDate: (input: string) => EditResult;
   setDayCountingMode: (mode: DayCountingMode) => EditResult;
+  /** Turns forecast calculation on or off; never rejected. */
+  setForecastCalculation: (enabled: boolean) => EditResult;
   setProjectName: (input: string) => EditResult;
   /**
    * Replaces the whole project and selects nothing. Takes a `CheckedProject`,
@@ -177,6 +179,10 @@ export function useProject(
     (mode: DayCountingMode) => apply((current, context) => edits.setDayCountingMode(current, mode, context)),
     [apply],
   );
+  const setForecastCalculation = useCallback(
+    (enabled: boolean) => apply((current, context) => edits.setForecastCalculation(current, enabled, context)),
+    [apply],
+  );
 
   // Commits through the latest ref like every edit. The selection is cleared,
   // not kept: a stored Task id would resolve to an unrelated imported Task.
@@ -235,6 +241,7 @@ export function useProject(
     setCompletionDate,
     setStartDate,
     setDayCountingMode,
+    setForecastCalculation,
     setProjectName,
     replaceProject,
     restorePreviousProject,

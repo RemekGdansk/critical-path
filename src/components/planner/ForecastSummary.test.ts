@@ -14,6 +14,7 @@ import {
   setCompletionDate,
   setDayCountingMode,
   setDuration,
+  setForecastCalculation,
   setStartDate,
   setStatus,
 } from "@/lib/services/project";
@@ -237,6 +238,23 @@ describe("ForecastSummary", () => {
     expect(text).toContain("Add Tasks to see a forecast.");
     expect(text).not.toContain("Critical-path time");
     expect(text).not.toContain("Total-work time");
+    expect(markup).not.toContain("bg-critical-path");
+  });
+
+  it.each([
+    { case: "every Duration set", project: () => accepted(setDuration(us02WithoutDDuration(), 4, "4", CONTEXT)) },
+    { case: "a Task without a Duration", project: us02WithoutDDuration },
+  ])("says forecast calculation is off, with no date, warning or time, while it is off ($case)", ({ project }) => {
+    const markup = renderedMarkup(accepted(setForecastCalculation(project(), false, CONTEXT)));
+    const text = textOf(markup);
+
+    expect(text).toBe("Forecast calculation is off.");
+    expect(markup).toMatch(/^<div role="status"/);
+    expect(text).not.toContain("Project Finish Date");
+    expect(text).not.toContain("Validation Warning");
+    expect(text).not.toContain("Critical-path time");
+    expect(text).not.toContain("Total-work time");
+    expect(markup).not.toMatch(/\d{4}-\d{2}-\d{2}/);
     expect(markup).not.toContain("bg-critical-path");
   });
 });

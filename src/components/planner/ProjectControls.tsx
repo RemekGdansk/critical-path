@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Switch } from "@/components/ui/switch";
 import type { ProjectActions } from "@/hooks/useProject";
 import { downloadTextFile } from "@/lib/download";
 import { todayIsoDate } from "@/lib/services/calendar-date";
@@ -36,6 +37,9 @@ interface ProjectControlsProps {
   /** The committed mode: the select follows the project, so an import shows the imported mode. */
   dayCountingMode: DayCountingMode;
   setDayCountingMode: ProjectActions["setDayCountingMode"];
+  /** The committed setting: the switch follows the project, so an import shows the imported setting. */
+  forecastCalculation: boolean;
+  setForecastCalculation: ProjectActions["setForecastCalculation"];
   /** Asked before New project or an accepted Import replaces the project. */
   hasUnexportedChanges: ProjectActions["hasUnexportedChanges"];
   /** Called with the exported project once its download has started. */
@@ -48,7 +52,8 @@ type PendingReplacement = { kind: "new" } | { kind: "import"; fileName: string; 
 const UNEXPORTED_TITLE = "Discard unexported changes?";
 
 /**
- * The project name, New project, Export, Import and Day counting, in the header.
+ * The project name, New project, Export, Import, Day counting and Forecast
+ * calculation, in the header.
  * Mount it with `key={replacements}` so the name draft starts over from an
  * imported name. The name draft commits on Enter or blur, and Escape restores
  * the committed name. Export commits the draft first and exports the project
@@ -65,6 +70,8 @@ export function ProjectControls({
   replaceProject,
   dayCountingMode,
   setDayCountingMode,
+  forecastCalculation,
+  setForecastCalculation,
   hasUnexportedChanges,
   markExported,
 }: ProjectControlsProps) {
@@ -79,6 +86,7 @@ export function ProjectControls({
   const nameId = useId();
   const nameErrorId = useId();
   const modeId = useId();
+  const forecastCalculationId = useId();
 
   function commitName() {
     if (draft === (name ?? "")) {
@@ -275,6 +283,19 @@ export function ProjectControls({
               </NativeSelectOption>
             ))}
           </NativeSelect>
+        </div>
+        <div className="flex h-9 items-center gap-3">
+          <Label htmlFor={forecastCalculationId} className="shrink-0">
+            Forecast calculation
+          </Label>
+          {/* Either setting is valid for every project, so a change commits at once and is never rejected. */}
+          <Switch
+            id={forecastCalculationId}
+            checked={forecastCalculation}
+            onCheckedChange={(checked) => {
+              setForecastCalculation(checked);
+            }}
+          />
         </div>
       </div>
       {fileError !== undefined && (
