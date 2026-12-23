@@ -170,10 +170,10 @@ None. The roadmap format is unchanged.
 
 #### Automated
 
-- [x] 2.1 Script parses: `node --check scripts/sync-roadmap.mjs`
-- [x] 2.2 Whole suite passes: `npm test`
-- [x] 2.3 Lint passes: `npm run lint`
+- [x] 2.1 Script parses: `node --check scripts/sync-roadmap.mjs` — e0dbee5
+- [x] 2.2 Whole suite passes: `npm test` — e0dbee5
+- [x] 2.3 Lint passes: `npm run lint` — e0dbee5
 
 #### Manual
 
-- [x] 2.4 `node scripts/sync-roadmap.mjs --dry-run` (with `gh` authenticated) prints no warning for the nine M-1 issues, prints the skipped-count line, and plans no other changes than before
+- [x] 2.4 `node scripts/sync-roadmap.mjs --dry-run` (with `gh` authenticated) prints no warning for the nine M-1 issues, prints the skipped-count line, and plans no other changes than before — e0dbee5
