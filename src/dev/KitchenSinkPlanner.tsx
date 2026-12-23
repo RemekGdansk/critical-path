@@ -18,6 +18,7 @@ import {
   setCompletionDate,
   setDayCountingMode,
   setDuration,
+  setForecastCalculation,
   setProjectName,
   setStartDate,
   setStatus,
@@ -181,6 +182,44 @@ function allDoneProject(context: EditContext): CheckedProject {
   return project;
 }
 
+/** The forecast-calculation-off project's ids. */
+const OFF_REQUIREMENTS: TaskId = 1;
+const OFF_ARCHITECTURE: TaskId = 2;
+const OFF_MIGRATION_GUIDE: TaskId = 3;
+const OFF_REVIEW: TaskId = 4;
+
+/**
+ * "Customer portal", with forecast calculation off and long Task names:
+ * Collect requirements … (3, Done on 2026-09-03) → Design the information
+ * architecture … (5, In Progress) → Review (2), and Write the migration guide …
+ * (no Duration) on its own. START 2026-09-01. With forecast calculation on, the
+ * missing Duration would be a Validation Warning; off, nothing is warned,
+ * critical or forecast, and no node shows a Duration.
+ */
+function forecastCalculationOffProject(context: EditContext): CheckedProject {
+  let project = accepted(setProjectName(createEmptyProject(context), "Customer portal", context));
+  for (const name of [
+    "Collect requirements from every stakeholder team",
+    "Design the information architecture and the navigation",
+    "Write the migration guide for existing customers",
+    "Review",
+  ])
+    project = accepted(createTask(project, name, context));
+  project = accepted(addPredecessor(project, OFF_ARCHITECTURE, OFF_REQUIREMENTS, context));
+  project = accepted(addPredecessor(project, OFF_REVIEW, OFF_ARCHITECTURE, context));
+  for (const [taskId, days] of [
+    [OFF_REQUIREMENTS, "3"],
+    [OFF_ARCHITECTURE, "5"],
+    [OFF_REVIEW, "2"],
+  ] as const) {
+    project = accepted(setDuration(project, taskId, days, context));
+  }
+  project = accepted(setStartDate(project, PROGRESS_START_DATE, context));
+  project = doneOn(project, OFF_REQUIREMENTS, "2026-09-03", context);
+  project = accepted(setStatus(project, OFF_ARCHITECTURE, "in-progress", context));
+  return accepted(setForecastCalculation(project, false, context));
+}
+
 /**
  * "Cyclic plan": A (1) depends on B (2) and B on A. Unlike every other fixture,
  * it is built by hand and deliberately bypasses the edit functions, which would
@@ -196,6 +235,7 @@ function renderCrashProject(): CheckedProject {
     start: {},
     finish: {},
     dayCountingMode: "calendar-days",
+    forecastCalculation: true,
     nextTaskId: 3,
     tasks: [
       { id: 1, name: "A", predecessors: [2], duration: 5, status: "to-do" },
@@ -223,6 +263,8 @@ const FIXTURES = {
   "all-done": { project: allDoneProject, initialSelection: null },
   /** START selected while its only successor is Done: the START date no longer affects the forecast. */
   "start-successors-done": { project: startSuccessorsDoneProject, initialSelection: "start" },
+  /** Forecast calculation off, long names, Write the migration guide … (no Duration) selected: its Duration field still edits. */
+  "forecast-calculation-off": { project: forecastCalculationOffProject, initialSelection: OFF_MIGRATION_GUIDE },
   empty: { project: createEmptyProject, initialSelection: null },
   /** A cyclic project the render throws on: the crash fallback, with nothing to go back to. */
   "render-crash": { project: renderCrashProject, initialSelection: null },

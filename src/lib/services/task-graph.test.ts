@@ -20,6 +20,7 @@ function projectOf(tasks: [TaskId, TaskId[]][]): Project {
     start: {},
     finish: {},
     dayCountingMode: "calendar-days",
+    forecastCalculation: true,
     nextTaskId: Math.max(0, ...tasks.map(([id]) => id)) + 1,
     tasks: tasks.map(([id, predecessors]) => ({ id, name: `T${id}`, predecessors, status: "to-do" })),
   };

@@ -12,6 +12,7 @@ import {
   type EditResult,
   setCompletionDate,
   setDayCountingMode,
+  setForecastCalculation,
   setStartDate,
   setStatus,
 } from "@/lib/services/project";
@@ -26,7 +27,7 @@ function accepted(result: EditResult): CheckedProject {
 }
 
 /** A alone, without a Duration: the note does not wait for the forecast, which this project withholds. */
-function project(mode: DayCountingMode, startDate?: string): Project {
+function project(mode: DayCountingMode, startDate?: string): CheckedProject {
   const withA = accepted(
     setDayCountingMode(accepted(createTask(createEmptyProject(CONTEXT), "A", CONTEXT)), mode, CONTEXT),
   );
@@ -110,6 +111,16 @@ describe("StartPanel note", () => {
     const text = renderedText(project("calendar-days", "2026-09-01"), "2026-10-17");
 
     expect(text).toContain("This date is in the past: the forecast starts from today, 2026-10-17.");
+    expect(text).not.toContain("counting weekdays");
+  });
+
+  it("says the date is used once forecast calculation is turned on, in place of the forecast notes, while it is off", () => {
+    // A weekend START date in the past: with forecast calculation on, it would have two forecast notes.
+    const off = accepted(setForecastCalculation(project("weekdays", "2026-09-05"), false, CONTEXT));
+    const text = renderedText(off, "2026-10-17");
+
+    expect(text).toContain("Forecast calculation is off: this date is used when it is turned on.");
+    expect(text).not.toContain("the forecast starts");
     expect(text).not.toContain("counting weekdays");
   });
 });

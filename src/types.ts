@@ -41,6 +41,11 @@ export interface Project {
   finish: Finish;
   /** "calendar-days" by default; set from S-06. */
   dayCountingMode: DayCountingMode;
+  /**
+   * Whether the forecast, the critical-path highlight and the missing-Duration
+   * Validation Warning are on; true for a new project. Durations are kept either way.
+   */
+  forecastCalculation: boolean;
   /** The id the next created Task gets. */
   nextTaskId: TaskId;
   /** Creation order. */

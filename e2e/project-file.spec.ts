@@ -60,7 +60,7 @@ async function setStartDate(page: Page, date: string) {
 async function expectProjectFinishDates(page: Page, unconstrained: string, constrained: string) {
   await expect(page.getByRole("status").filter({ hasText: "Project Finish Date" })).toHaveText(
     new RegExp(
-      `Resource-Unconstrained Project Finish Date\\s*${unconstrained}\\s*Resource-Constrained Project Finish Date\\s*${constrained}`,
+      `Resource-Unconstrained Project Finish Date\\s*${unconstrained}\\s*·\\s*Resource-Constrained Project Finish Date\\s*${constrained}`,
     ),
   );
 }
@@ -93,7 +93,7 @@ test.describe("project file round-trip in the built app", () => {
       name: string;
       tasks: { name: string }[];
     };
-    expect(file.version).toBe("1.0");
+    expect(file.version).toBe("1.1");
     expect(file.name).toBe(projectName);
     expect(file.tasks.map((task) => task.name)).toEqual(["Alpha", "Beta"]);
     expect(consoleErrors).toEqual([]);

@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Switch } from "@/components/ui/switch";
 import type { ProjectActions } from "@/hooks/useProject";
 import { downloadTextFile } from "@/lib/download";
 import { todayIsoDate } from "@/lib/services/calendar-date";
@@ -14,6 +15,7 @@ import {
   type CheckedProject,
   createEmptyProject,
   DAY_COUNTING_MODES,
+  type EditResult,
   isDayCountingMode,
   PROJECT_NAME_MAX_LENGTH,
 } from "@/lib/services/project";
@@ -36,6 +38,9 @@ interface ProjectControlsProps {
   /** The committed mode: the select follows the project, so an import shows the imported mode. */
   dayCountingMode: DayCountingMode;
   setDayCountingMode: ProjectActions["setDayCountingMode"];
+  /** The committed setting: the switch follows the project, so an import shows the imported setting. */
+  forecastCalculation: boolean;
+  setForecastCalculation: ProjectActions["setForecastCalculation"];
   /** Asked before New project or an accepted Import replaces the project. */
   hasUnexportedChanges: ProjectActions["hasUnexportedChanges"];
   /** Called with the exported project once its download has started. */
@@ -48,7 +53,8 @@ type PendingReplacement = { kind: "new" } | { kind: "import"; fileName: string; 
 const UNEXPORTED_TITLE = "Discard unexported changes?";
 
 /**
- * The project name, New project, Export, Import and Day counting, in the header.
+ * The project name, New project, Export, Import, Day counting and Forecast
+ * calculation, in the header.
  * Mount it with `key={replacements}` so the name draft starts over from an
  * imported name. The name draft commits on Enter or blur, and Escape restores
  * the committed name. Export commits the draft first and exports the project
@@ -65,12 +71,15 @@ export function ProjectControls({
   replaceProject,
   dayCountingMode,
   setDayCountingMode,
+  forecastCalculation,
+  setForecastCalculation,
   hasUnexportedChanges,
   markExported,
 }: ProjectControlsProps) {
   const [draft, setDraft] = useState(name ?? "");
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [fileError, setFileError] = useState<string | undefined>(undefined);
+  const [settingError, setSettingError] = useState<string | undefined>(undefined);
   const nameRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const newProjectRef = useRef<HTMLButtonElement>(null);
@@ -79,6 +88,17 @@ export function ProjectControls({
   const nameId = useId();
   const nameErrorId = useId();
   const modeId = useId();
+  const forecastCalculationId = useId();
+
+  /**
+   * A setting edit is rejected only while the project already holds a
+   * Validation Error, such as a completion date after today once the clock
+   * moved back: the control keeps the committed value and the alert says why,
+   * until the next setting edit is accepted.
+   */
+  function reportSetting(result: EditResult) {
+    setSettingError(result.ok ? undefined : result.error.message);
+  }
 
   function commitName() {
     if (draft === (name ?? "")) {
@@ -261,12 +281,12 @@ export function ProjectControls({
           <Label htmlFor={modeId} className="shrink-0">
             Day counting
           </Label>
-          {/* Every mode is valid for every project, so a change commits at once and is never rejected. */}
+          {/* Every mode suits every project, so a change commits at once; it is rejected, with an alert, only while the project already holds a Validation Error. */}
           <NativeSelect
             id={modeId}
             value={dayCountingMode}
             onChange={(event) => {
-              if (isDayCountingMode(event.target.value)) setDayCountingMode(event.target.value);
+              if (isDayCountingMode(event.target.value)) reportSetting(setDayCountingMode(event.target.value));
             }}
           >
             {DAY_COUNTING_MODES.map((mode) => (
@@ -276,10 +296,28 @@ export function ProjectControls({
             ))}
           </NativeSelect>
         </div>
+        <div className="flex h-9 items-center gap-3">
+          <Label htmlFor={forecastCalculationId} className="shrink-0">
+            Forecast calculation
+          </Label>
+          {/* Either setting suits every project, so a change commits at once; it is rejected, with an alert, only while the project already holds a Validation Error. */}
+          <Switch
+            id={forecastCalculationId}
+            checked={forecastCalculation}
+            onCheckedChange={(checked) => {
+              reportSetting(setForecastCalculation(checked));
+            }}
+          />
+        </div>
       </div>
       {fileError !== undefined && (
         <p role="alert" className="text-destructive max-w-md text-sm wrap-break-word">
           {fileError}
+        </p>
+      )}
+      {settingError !== undefined && (
+        <p role="alert" className="text-destructive max-w-md text-sm wrap-break-word">
+          {settingError}
         </p>
       )}
       <ConfirmDialog

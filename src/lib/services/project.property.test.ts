@@ -16,6 +16,7 @@ import {
   renameTask,
   setDayCountingMode,
   setDuration,
+  setForecastCalculation,
   setCompletionDate,
   setProjectName,
   setStartDate,
@@ -94,6 +95,7 @@ const steps = fc.oneof(
     weight: 1,
     arbitrary: fc.record({ edit: fc.constant("setDayCountingMode"), mode: fc.constantFrom(...DAY_COUNTING_MODES) }),
   },
+  { weight: 1, arbitrary: fc.record({ edit: fc.constant("setForecastCalculation"), enabled: fc.boolean() }) },
 );
 
 type Step = typeof steps extends fc.Arbitrary<infer S> ? S : never;
@@ -118,6 +120,8 @@ function apply(project: CheckedProject, step: Step): EditResult {
       return setStartDate(project, step.input, CONTEXT);
     case "setDayCountingMode":
       return setDayCountingMode(project, step.mode, CONTEXT);
+    case "setForecastCalculation":
+      return setForecastCalculation(project, step.enabled, CONTEXT);
     case "setStatus":
       return setStatus(project, step.taskId, step.status, CONTEXT);
     case "setCompletionDate":
@@ -158,7 +162,7 @@ describe("edit sequences", () => {
       // A fixed seed keeps the gate deterministic. To explore new sequences
       // locally, drop `seed`: a failure prints the seed and path that replay it.
       // 1000 runs, not fewer: this seed first reaches an all-Done weekdays project
-      // with a Saturday completion date (the addWeekdays throw) at run 360.
+      // with a Saturday completion date (the addWeekdays throw) at run 180.
       { seed: 20261019, numRuns: 1000 },
     );
   });

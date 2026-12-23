@@ -155,11 +155,13 @@ import { KitchenSinkPlanner } from "@/dev/KitchenSinkPlanner";
           <p>
             START 2026-09-01. Design is Done on 2026-09-03 and selected: the panel shows Status Done and the Completion
             date field, and its node keeps the Done border with a thicker ring in the same colour. Build is In Progress
-            and on the critical path: its node has the critical-path border and a dashed circle before "5 days" in the
-            darker text, with "In Progress" in its tooltip; Write docs is To Do, in grey. The header forecasts from
-            today, since Write docs still follows the past START date.
+            and on the critical path: its node has the critical-path border, a dashed circle before its name and "5
+            days" in grey, with "In Progress" in its tooltip; Write docs is To Do, with no icon before its name. The
+            header forecasts from today, since Write docs still follows the past START date.
           </p>
-          <p class="action">Click away from Design to see its Done border, check icon and "Done 2026-09-03".</p>
+          <p class="action">
+            Click away from Design to see its Done border, the check icon before its name and "Done 2026-09-03".
+          </p>
         </figcaption>
         <div class="frame">
           <KitchenSinkPlanner client:only="react" fixture="progress" />
@@ -170,9 +172,9 @@ import { KitchenSinkPlanner } from "@/dev/KitchenSinkPlanner";
         <figcaption>
           <h2>all-done</h2>
           <p>
-            Every Task is Done, from 2026-09-03 to 2026-09-10: each node has the Done border, a check icon and its
-            completion date, nothing is on the critical path, and the header shows both Project Finish Dates as
-            2026-09-10 with "Every Task is Done." and no legend swatch beside the critical-path time.
+            Every Task is Done, from 2026-09-03 to 2026-09-10: each node has the Done border, a check icon before its
+            name and its completion date, nothing is on the critical path, and the header shows both Project Finish
+            Dates as 2026-09-10 with "Every Task is Done." and no legend swatch beside the critical-path time.
           </p>
         </figcaption>
         <div class="frame">
@@ -191,6 +193,27 @@ import { KitchenSinkPlanner } from "@/dev/KitchenSinkPlanner";
         </figcaption>
         <div class="frame">
           <KitchenSinkPlanner client:only="react" fixture="start-successors-done" />
+        </div>
+      </figure>
+
+      <figure>
+        <figcaption>
+          <h2>forecast-calculation-off</h2>
+          <p>
+            Forecast calculation is off (the switch in the header is off) on a project with long Task names: the header
+            says "Forecast calculation is off.", no node shows a Duration, nothing is in the warning or the
+            critical-path colour, and the To Do and In Progress names wrap over two lines. Collect requirements … is
+            Done, with the check icon before its one-line name and "Done 2026-09-03"; Design the information
+            architecture … is In Progress, with the dashed circle before its name. Write the migration guide … has no
+            Duration and is selected: no warning, and its Duration field still edits.
+          </p>
+          <p class="action">
+            Turn Forecast calculation on: the migration guide gets the Validation Warning, names truncate to one line
+            and the Durations come back. Select START to see its off note.
+          </p>
+        </figcaption>
+        <div class="frame">
+          <KitchenSinkPlanner client:only="react" fixture="forecast-calculation-off" />
         </div>
       </figure>
 

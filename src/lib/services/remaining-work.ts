@@ -67,7 +67,8 @@ function remainingWorkTime(days: number): RemainingWorkTime {
  * decided first; a `CheckedProject` never holds a cycle.
  */
 export function remainingWork(project: Pick<Project, "tasks">): RemainingWork {
-  if (validationWarnings(project).length > 0) return { kind: "withheld" };
+  // Its callers never ask while forecast calculation is off, so the warnings are read as with it on.
+  if (validationWarnings({ tasks: project.tasks, forecastCalculation: true }).length > 0) return { kind: "withheld" };
 
   const tasksById = new Map<TaskId, Task>(project.tasks.map((task) => [task.id, task]));
   // Forward pass, in topological order. Day sums stay plain numbers until one conversion each.

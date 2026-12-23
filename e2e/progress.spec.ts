@@ -67,9 +67,9 @@ test.describe("marking a Task Done takes the user's local today", () => {
     // parallelism. A UTC "today" would give a completion date of 2030-01-02 and 2030-01-05.
     await expect(page.getByRole("status").filter({ hasText: "Project Finish Date" })).toHaveText(
       new RegExp(
-        `Resource-Unconstrained Project Finish Date\\s*2030-01-06\\s*` +
-          `Resource-Constrained Project Finish Date\\s*2030-01-06\\s*` +
-          `Critical-path time\\s*3 days\\s*·\\s*Total-work time\\s*3 days\\s*` +
+        `Resource-Unconstrained Project Finish Date\\s*2030-01-06\\s*·\\s*` +
+          `Resource-Constrained Project Finish Date\\s*2030-01-06\\s*·\\s*` +
+          `Critical-path time\\s*3 days\\s*·\\s*Total-work time\\s*3 days\\s*·\\s*` +
           `The Tasks that follow START are Done: forecasting from today, 2030-01-03\\.`,
       ),
     );

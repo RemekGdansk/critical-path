@@ -66,7 +66,11 @@ function renderPlanner(selection: PlannerProps["initialSelection"] = A_ID, proje
 function forecastRegion(): HTMLElement {
   const regions = screen
     .getAllByRole("status")
-    .filter((region) => /Project Finish Date|Validation Warning|Forecast not possible/.test(region.textContent));
+    .filter((region) =>
+      /Project Finish Date|Validation Warning|Forecast not possible|Forecast calculation is off/.test(
+        region.textContent,
+      ),
+    );
   expect(regions).toHaveLength(1);
   return regions[0];
 }
@@ -161,6 +165,63 @@ describe("Planner: the forecast follows the committed project", () => {
     expect(weekdays).not.toContain("2999-01-09");
     expect(await screen.findByRole("button", { name: "A, 5 weekdays, on the critical path" })).toBeDefined();
     expect(screen.getByLabelText("Duration (weekdays)")).toBeDefined();
+  });
+});
+
+describe("Planner: forecast calculation follows the committed setting", () => {
+  function forecastCalculationSwitch(): HTMLElement {
+    return screen.getByRole("switch", { name: "Forecast calculation" });
+  }
+
+  it("hides the forecast, the Durations and the warning while off, keeps Durations editable, and forecasts afresh once on again", async () => {
+    renderPlanner();
+    await screen.findByRole("button", { name: "A, 5 days, on the critical path" });
+    expect(forecastCalculationSwitch().getAttribute("aria-checked")).toBe("true");
+    const dated = textOf(forecastRegion());
+    expect(dated).toContain("Resource-Unconstrained Project Finish Date 2999-01-06");
+    expect(dated).toContain("Resource-Constrained Project Finish Date 2999-01-09");
+
+    fireEvent.click(forecastCalculationSwitch());
+
+    expect(forecastCalculationSwitch().getAttribute("aria-checked")).toBe("false");
+    const off = forecastRegion();
+    expect(textOf(off)).toBe("Forecast calculation is off.");
+    // Over the whole markup, so a date in an attribute such as `dateTime` counts too.
+    expect(off.outerHTML).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+    // Named by the name alone: no Duration and nothing on the critical path.
+    expect(await screen.findByRole("button", { name: "A" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "B" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: /on the critical path/ })).toBeNull();
+
+    // A missing Duration raises no Validation Warning while off.
+    commitDuration("");
+
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(textOf(forecastRegion())).toBe("Forecast calculation is off.");
+    expect(await screen.findByRole("button", { name: "A" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: /Validation Warning/ })).toBeNull();
+
+    // A Duration is still set while off: accepted, and still no date.
+    commitDuration("7");
+
+    expect(screen.queryByRole("alert")).toBeNull();
+    const stillOff = forecastRegion();
+    expect(textOf(stillOff)).toBe("Forecast calculation is off.");
+    expect(stillOff.outerHTML).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+    expect(screen.getByRole("button", { name: "A" })).toBeDefined();
+
+    fireEvent.click(forecastCalculationSwitch());
+
+    // A (7) alone is the longest chain: 2999-01-08; with no parallelism, B (3) runs after A, to 2999-01-11.
+    expect(forecastCalculationSwitch().getAttribute("aria-checked")).toBe("true");
+    const restored = textOf(forecastRegion());
+    expect(restored).toContain("Resource-Unconstrained Project Finish Date 2999-01-08");
+    expect(restored).toContain("Resource-Constrained Project Finish Date 2999-01-11");
+    expect(restored).not.toContain("2999-01-06");
+    expect(restored).not.toContain("2999-01-09");
+    expect(restored).toContain("Critical-path time 7 days · Total-work time 10 days");
+    expect(await screen.findByRole("button", { name: "A, 7 days, on the critical path" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "B, 3 days" })).toBeDefined();
   });
 });
 
@@ -427,12 +488,60 @@ describe("Planner: an unreadable START date keeps the previous one", () => {
  * does in the browser.
  * Cast, not `toCheckedProject`: the guardian would refuse the cycle it exists to hold.
  */
+/**
+ * A's completion date, 2999-01-02, is after any real today: the state a clock moved back leaves, which no edit can
+ * reach (marking a Task Done takes today), so it is built by hand.
+ */
+function doneAfterTodayProject(): CheckedProject {
+  return {
+    start: { date: "2999-01-01" },
+    finish: {},
+    dayCountingMode: "calendar-days",
+    forecastCalculation: true,
+    nextTaskId: 3,
+    tasks: [
+      { id: 1, name: "A", predecessors: [], duration: 5, status: "done", completionDate: "2999-01-02" },
+      { id: 2, name: "B", predecessors: [1], duration: 3, status: "to-do" },
+    ],
+  } as CheckedProject;
+}
+
+describe("Planner: a rejected setting edit says why", () => {
+  // The fragment of the domain's completion-date-after-today wording; the rest names the real today.
+  const AFTER_TODAY = "has the completion date 2999-01-02, which is after today";
+
+  it("keeps forecast calculation on and names the completion date after today in an alert", async () => {
+    renderPlanner(undefined, doneAfterTodayProject());
+    const toggle = await screen.findByRole("switch", { name: "Forecast calculation" });
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    fireEvent.click(toggle);
+
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toContain(AFTER_TODAY);
+    expect(alert.textContent).not.toMatch(/invalid|conflict|blocked/i);
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    expect(textOf(forecastRegion())).not.toContain("Forecast calculation is off");
+  });
+
+  it("keeps the day-counting mode and names the completion date after today in an alert", async () => {
+    renderPlanner(undefined, doneAfterTodayProject());
+    const select = await screen.findByRole<HTMLSelectElement>("combobox", { name: "Day counting" });
+
+    fireEvent.change(select, { target: { value: "weekdays" } });
+
+    expect(screen.getByRole("alert").textContent).toContain(AFTER_TODAY);
+    expect(select.value).toBe("calendar-days");
+  });
+});
+
 function cyclicProject(name: string | undefined): CheckedProject {
   return {
     ...(name === undefined ? {} : { name }),
     start: { date: "2999-01-01" },
     finish: {},
     dayCountingMode: "calendar-days",
+    forecastCalculation: true,
     nextTaskId: 3,
     tasks: [
       { id: 1, name: "A", predecessors: [2], duration: 5, status: "to-do" },

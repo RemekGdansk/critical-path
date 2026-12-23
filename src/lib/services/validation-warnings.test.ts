@@ -9,10 +9,10 @@ import {
   type EditResult,
   setCompletionDate,
   setDuration,
+  setForecastCalculation,
   setStatus,
 } from "@/lib/services/project";
 import { validationWarnings } from "@/lib/services/validation-warnings";
-import type { Project } from "@/types";
 
 const TODAY = "2026-09-05";
 const CONTEXT: EditContext = { today: TODAY };
@@ -23,7 +23,7 @@ function accepted(result: EditResult): CheckedProject {
 }
 
 /** A project with one Task per [name, Duration] pair; an empty Duration leaves it unset. */
-function projectWith(...tasks: [string, string][]): Project {
+function projectWith(...tasks: [string, string][]): CheckedProject {
   return tasks.reduce((project, [name, duration]) => {
     const created = accepted(createTask(project, name, CONTEXT));
     return accepted(setDuration(created, created.nextTaskId - 1, duration, CONTEXT));
@@ -52,5 +52,15 @@ describe("validationWarnings", () => {
     project = accepted(setCompletionDate(project, 1, "2026-09-03", CONTEXT));
     project = accepted(setStatus(project, 2, "in-progress", CONTEXT));
     expect(validationWarnings(project).map((warning) => warning.taskId)).toEqual([2]);
+  });
+
+  // PRD FR-009 and FR-020: the missing-Duration Validation Warning exists only while forecast calculation is on.
+  it("raises none while forecast calculation is off, even for a not-Done Task without a Duration", () => {
+    const project = projectWith(["Design", ""], ["Build", "3"]);
+    const off = accepted(setForecastCalculation(project, false, CONTEXT));
+    expect(validationWarnings(off)).toEqual([]);
+    expect(validationWarnings(accepted(setForecastCalculation(off, true, CONTEXT)))).toEqual([
+      { rule: "duration-missing", taskId: 1, message: "Design has no Duration." },
+    ]);
   });
 });

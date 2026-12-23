@@ -19,6 +19,7 @@ import {
   setCompletionDate,
   setDayCountingMode,
   setDuration,
+  setForecastCalculation,
   setProjectName,
   setStartDate,
   setStatus,
@@ -137,15 +138,24 @@ function aThenB(aDone?: string, bDone?: string): CheckedProject {
 /** A hand-built project literal with `nextTaskId` above every id. */
 function projectOf(tasks: Task[], extra: Partial<Project> = {}): Project {
   const nextTaskId = Math.max(0, ...tasks.map((t) => t.id)) + 1;
-  return { start: {}, finish: {}, dayCountingMode: "calendar-days", nextTaskId, tasks, ...extra };
+  return {
+    start: {},
+    finish: {},
+    dayCountingMode: "calendar-days",
+    forecastCalculation: true,
+    nextTaskId,
+    tasks,
+    ...extra,
+  };
 }
 
 describe("createEmptyProject", () => {
-  it("has no Tasks, starts ids at 1 and counts calendar days", () => {
+  it("has no Tasks, starts ids at 1, counts calendar days and has forecast calculation on", () => {
     expect(createEmptyProject(CONTEXT)).toEqual({
       start: {},
       finish: {},
       dayCountingMode: "calendar-days",
+      forecastCalculation: true,
       nextTaskId: 1,
       tasks: [],
     });
@@ -452,6 +462,32 @@ describe("setDayCountingMode", () => {
     expect(accepted(edit(setDayCountingMode, project, "calendar-days"))).toBe(project);
     const weekdays = accepted(setDayCountingMode(project, "weekdays", CONTEXT));
     expect(accepted(edit(setDayCountingMode, weekdays, "weekdays"))).toBe(weekdays);
+  });
+});
+
+describe("setForecastCalculation", () => {
+  // PRD FR-020: a per-project setting, on for a new project; turning it off keeps every Duration.
+  it("turns forecast calculation off and back on, changing nothing else", () => {
+    let project = withDependencies(projectWith("A", "B"), [1, 2]);
+    project = accepted(setDuration(project, 1, "5", CONTEXT));
+    // B has no Duration: a Validation Warning while forecast calculation is on, never a Validation Error.
+    const off = accepted(edit(setForecastCalculation, project, false));
+    expect(off).toEqual({ ...project, forecastCalculation: false });
+    expect(off.tasks[0].duration).toBe(5);
+    expect(accepted(edit(setForecastCalculation, off, true))).toEqual(project);
+  });
+
+  it("returns the same project when the setting is already as asked", () => {
+    const project = createEmptyProject(CONTEXT);
+    expect(accepted(edit(setForecastCalculation, project, true))).toBe(project);
+    const off = accepted(setForecastCalculation(project, false, CONTEXT));
+    expect(accepted(edit(setForecastCalculation, off, false))).toBe(off);
+  });
+
+  it("keeps every Validation Error rule while off: a Duration is still set and still checked", () => {
+    const off = accepted(setForecastCalculation(projectWith("A"), false, CONTEXT));
+    expect(accepted(edit(setDuration, off, 1, "3")).tasks[0].duration).toBe(3);
+    expectRejected(edit(setDuration, off, 1, "0"), "duration-not-positive-whole-number");
   });
 });
 

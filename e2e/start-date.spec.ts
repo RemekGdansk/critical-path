@@ -47,7 +47,7 @@ async function addTaskWithDuration(page: Page, name: string, days: number) {
 async function expectProjectFinishDates(page: Page, unconstrained: string, constrained: string) {
   await expect(page.getByRole("status").filter({ hasText: "Project Finish Date" })).toHaveText(
     new RegExp(
-      `Resource-Unconstrained Project Finish Date\\s*${unconstrained}\\s*Resource-Constrained Project Finish Date\\s*${constrained}`,
+      `Resource-Unconstrained Project Finish Date\\s*${unconstrained}\\s*·\\s*Resource-Constrained Project Finish Date\\s*${constrained}`,
     ),
   );
 }

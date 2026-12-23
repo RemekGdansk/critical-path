@@ -14,6 +14,7 @@ import {
   setCompletionDate,
   setDayCountingMode,
   setDuration,
+  setForecastCalculation,
   setProjectName,
   setStartDate,
   setStatus,
@@ -34,11 +35,37 @@ const TODAY = "2026-10-11";
 const CONTEXT: EditContext = { today: TODAY };
 
 // Read as raw bytes from disk: the committed file is the oracle, never regenerated from the exporter.
+const GOLDEN_1_1 = readFileSync(new URL("./golden/project-file-1.1.json", import.meta.url), "utf8");
+
+/**
+ * The project the 1.1 golden file holds, written by hand from the file: forecast
+ * calculation off. A name and a START date, calendar days, a Done Task, an In
+ * Progress Task whose predecessor is Done, To Do Tasks with and without a
+ * Duration (no Validation Warning while forecast calculation is off), and id 4
+ * deleted.
+ */
+const GOLDEN_1_1_PROJECT: Project = {
+  name: "Garden shed – sketch ✎",
+  start: { date: "2026-09-07" },
+  finish: {},
+  dayCountingMode: "calendar-days",
+  forecastCalculation: false,
+  nextTaskId: 7,
+  tasks: [
+    { id: 1, name: "Choose a spot", predecessors: [], duration: 1, status: "done", completionDate: "2026-09-08" },
+    { id: 2, name: "Lay the base", predecessors: [1], duration: 3, status: "in-progress" },
+    { id: 3, name: "Order timber", predecessors: [], status: "to-do" },
+    { id: 5, name: "Build the frame", predecessors: [2, 3], duration: 4, status: "to-do" },
+    { id: 6, name: "Fit the roof", predecessors: [5], status: "to-do" },
+  ],
+};
+
+// The shipped 1.0 golden file: an older version, so only its import is asserted.
 const GOLDEN_1_0 = readFileSync(new URL("./golden/project-file-1.0.json", import.meta.url), "utf8");
 
 /**
  * The project the 1.0 golden file holds, written by hand from the file: the MVP
- * field set. A name and a START date, weekdays, a Done chain with past weekday
+ * field set, with forecast calculation on, the default for a file older than 1.1. A name and a START date, weekdays, a Done chain with past weekday
  * completion dates on or after the START date (the second Done without a
  * Duration, which a Done Task does not need), an In Progress Task whose
  * predecessor is Done, To Do Tasks, a To Do Task without a Duration (a
@@ -49,6 +76,7 @@ const GOLDEN_1_0_PROJECT: Project = {
   start: { date: "2026-09-01" },
   finish: {},
   dayCountingMode: "weekdays",
+  forecastCalculation: true,
   nextTaskId: 8,
   tasks: [
     { id: 1, name: "Survey", predecessors: [], duration: 2, status: "done", completionDate: "2026-09-03" },
@@ -68,6 +96,7 @@ const GOLDEN_PROJECT: Project = {
   start: { date: "2026-11-02" },
   finish: {},
   dayCountingMode: "calendar-days",
+  forecastCalculation: true,
   nextTaskId: 7,
   tasks: [
     { id: 1, name: "Design", predecessors: [], duration: 3, status: "to-do" },
@@ -85,6 +114,7 @@ const GOLDEN_WEEKDAYS_PROJECT: Project = {
   start: { date: "2026-10-17" },
   finish: {},
   dayCountingMode: "weekdays",
+  forecastCalculation: true,
   nextTaskId: 5,
   tasks: [
     { id: 1, name: "Pack", predecessors: [], duration: 2, status: "to-do" },
@@ -152,11 +182,12 @@ interface TestFile {
 /** A small, acceptable file, written by hand, in the version the app writes. */
 function baseFile(): TestFile {
   return {
-    version: "1.0",
+    version: "1.1",
     name: "Website relaunch",
     start: { date: "2026-11-02" },
     finish: {},
     dayCountingMode: "calendar-days",
+    forecastCalculation: true,
     nextTaskId: 4,
     tasks: [
       { id: 1, name: "Design", predecessors: [], duration: 3, status: "to-do" },
@@ -173,6 +204,7 @@ function baseProject(): Project {
     start: { date: "2026-11-02" },
     finish: {},
     dayCountingMode: "calendar-days",
+    forecastCalculation: true,
     nextTaskId: 4,
     tasks: [
       { id: 1, name: "Design", predecessors: [], duration: 3, status: "to-do" },
@@ -200,13 +232,34 @@ function projectWithChange(change: (project: Project) => void): Project {
   return project;
 }
 
-describe("the golden file (format 1.0, the MVP schema)", () => {
+describe("the golden file (format 1.1, forecast calculation off)", () => {
   it("imports to the project it holds", () => {
-    expect(imported(parseProjectFile(GOLDEN_1_0, CONTEXT))).toStrictEqual(GOLDEN_1_0_PROJECT);
+    expect(imported(parseProjectFile(GOLDEN_1_1, CONTEXT))).toStrictEqual(GOLDEN_1_1_PROJECT);
   });
 
   it("is what serializeProject writes for that project, byte for byte", () => {
-    expect(serializeProject(deepFreeze(structuredClone(GOLDEN_1_0_PROJECT)))).toBe(GOLDEN_1_0);
+    expect(serializeProject(deepFreeze(structuredClone(GOLDEN_1_1_PROJECT)))).toBe(GOLDEN_1_1);
+  });
+
+  it("has no Validation Warning while forecast calculation is off, and one per not-Done Task without a Duration once it is on", () => {
+    const project = imported(parseProjectFile(GOLDEN_1_1, CONTEXT));
+    expect(validationWarnings(project)).toStrictEqual([]);
+    expect(validationWarnings(accepted(setForecastCalculation(project, true, CONTEXT)))).toStrictEqual([
+      { rule: "duration-missing", taskId: 3, message: "Order timber has no Duration." },
+      { rule: "duration-missing", taskId: 6, message: "Fit the roof has no Duration." },
+    ]);
+  });
+
+  it("mints nextTaskId for the next Task, never a deleted id", () => {
+    const project = accepted(createTask(imported(parseProjectFile(GOLDEN_1_1, CONTEXT)), "Paint", CONTEXT));
+    expect(project.tasks.map((task) => task.id)).toEqual([1, 2, 3, 5, 6, 7]);
+    expect(project.nextTaskId).toBe(8);
+  });
+});
+
+describe("the golden file (format 1.0, import only)", () => {
+  it("imports to the project it holds, with forecast calculation on", () => {
+    expect(imported(parseProjectFile(GOLDEN_1_0, CONTEXT))).toStrictEqual(GOLDEN_1_0_PROJECT);
   });
 
   it("keeps its Validation Warning through import, since a Done Task needs no Duration", () => {
@@ -246,18 +299,26 @@ describe("the weekdays golden file (format 0.1, import only)", () => {
   });
 });
 
-describe("a 0.1 file", () => {
-  // 1.0 adds, removes and reorders no key over 0.1, so no field has an
-  // older-version default (M-1 "Done when"): only the version line changes.
+describe("a 0.1 or 1.0 file", () => {
+  // 1.0 adds, removes and reorders no key over 0.1; 1.1 adds forecastCalculation
+  // after dayCountingMode, with the default true for an older file. So only the
+  // version line changes, and the forecastCalculation line is added.
   it.each([
-    { file: "project-file-0.1.json", text: GOLDEN },
-    { file: "project-file-0.1-weekdays.json", text: GOLDEN_WEEKDAYS },
-  ])("re-exports $file as 1.0, byte for byte but the version line: 1.0 adds no key", ({ text }) => {
-    const lines = text.split("\n");
-    expect(lines[1]).toBe('  "version": "0.1",');
-    const reexported = serializeProject(imported(parseProjectFile(text, CONTEXT)));
-    expect(reexported.split("\n")).toStrictEqual(lines.with(1, '  "version": "1.0",'));
-  });
+    { file: "project-file-1.0.json", version: "1.0", text: GOLDEN_1_0 },
+    { file: "project-file-0.1.json", version: "0.1", text: GOLDEN },
+    { file: "project-file-0.1-weekdays.json", version: "0.1", text: GOLDEN_WEEKDAYS },
+  ])(
+    "re-exports $file as 1.1, byte for byte but the version line and the added forecastCalculation line",
+    ({ version, text }) => {
+      const lines = text.split("\n");
+      expect(lines[1]).toBe(`  "version": "${version}",`);
+      expect(lines[7]).toMatch(/^ {2}"dayCountingMode": /);
+      const reexported = serializeProject(imported(parseProjectFile(text, CONTEXT)));
+      expect(reexported.split("\n")).toStrictEqual(
+        lines.with(1, '  "version": "1.1",').toSpliced(8, 0, '  "forecastCalculation": true,'),
+      );
+    },
+  );
 });
 
 describe("serializeProject", () => {
@@ -265,10 +326,11 @@ describe("serializeProject", () => {
     expect(serializeProject(createEmptyProject(CONTEXT))).toBe(
       [
         "{",
-        '  "version": "1.0",',
+        '  "version": "1.1",',
         '  "start": {},',
         '  "finish": {},',
         '  "dayCountingMode": "calendar-days",',
+        '  "forecastCalculation": true,',
         '  "nextTaskId": 1,',
         '  "tasks": []',
         "}",
@@ -280,8 +342,8 @@ describe("serializeProject", () => {
 
 describe("export then import", () => {
   /**
-   * Every US-03 field but the day-counting mode (its own case below): name, START
-   * date, Durations, a cleared one, a deleted id, every Status, and completion
+   * Every US-03 field but the day-counting mode and forecast calculation off (their
+   * own cases below): name, START date, Durations, a cleared one, a deleted id, every Status, and completion
    * dates. The START date is set before the Statuses, so the completion dates are
    * never before it.
    */
@@ -327,13 +389,20 @@ describe("export then import", () => {
     expectRoundTrip(accepted(setDayCountingMode(fullProject(), "weekdays", CONTEXT)));
   });
 
+  it("keeps forecast calculation off, and the Durations it leaves unused", () => {
+    const project = accepted(setForecastCalculation(fullProject(), false, CONTEXT));
+    expect(project.forecastCalculation).toBe(false);
+    expectRoundTrip(project);
+  });
+
   it("keeps a project without a START date or a name", () => {
     expectRoundTrip(withDependencies(projectWith("A", "B"), [1, 2]));
   });
 
-  it("keeps the empty project and the 100-Task performance project", () => {
+  it("keeps the empty project and the 100-Task performance project, with forecast calculation on and off", () => {
     expectRoundTrip(createEmptyProject(CONTEXT));
     expectRoundTrip(createPerfProject(CONTEXT));
+    expectRoundTrip(accepted(setForecastCalculation(createPerfProject(CONTEXT), false, CONTEXT)));
   });
 
   it("mints nextTaskId after import, never the id of the deleted last Task", () => {
@@ -364,15 +433,35 @@ describe("parseProjectFile", () => {
     ).toStrictEqual(baseProject());
   });
 
-  it.each(["0.1", "1.0"])("accepts version %s, the versions the app has written", (version) => {
+  it.each(["0.1", "1.0"])(
+    "accepts version %s, an older version the app has written, without forecastCalculation and with it on",
+    (version) => {
+      expect(
+        imported(
+          parseProjectFile(
+            fileWith((file) => {
+              file.version = version;
+              delete file.forecastCalculation;
+            }),
+            CONTEXT,
+          ),
+        ),
+      ).toStrictEqual(baseProject());
+    },
+  );
+
+  it("accepts a 1.1 file with forecast calculation off", () => {
     expect(
       imported(
         parseProjectFile(
-          fileWith((file) => (file.version = version)),
+          fileWith((file) => (file.forecastCalculation = false)),
           CONTEXT,
         ),
       ),
-    ).toStrictEqual(baseProject());
+    ).toStrictEqual({
+      ...baseProject(),
+      forecastCalculation: false,
+    });
   });
 
   it("accepts a file that counts weekdays", () => {
@@ -658,14 +747,14 @@ describe("parseProjectFile", () => {
       rule: "file-not-a-project",
       fragment: "version must be text, not a number",
     },
-    // Numerically above 1.0; multi-digit parts ("10", "1.12") compare as integers, not as single characters.
-    ...["1.1", "2", "10", "1.12"].map((version) => ({
+    // Numerically above 1.1; multi-digit parts ("10", "1.12") compare as integers, not as single characters.
+    ...["1.2", "2", "10", "1.12"].map((version) => ({
       case: `version ${JSON.stringify(version)}`,
       text: fileWith((file) => (file.version = version)),
       rule: "file-version-newer" as const,
-      fragment: `The file has version ${version}, newer than version 1.0 that this app reads`,
+      fragment: `The file has version ${version}, newer than version 1.1 that this app reads`,
     })),
-    // Only "0.1" and "1.0" are read: a canonical version no build wrote ("0.2", "0.0", "1") is not a version either.
+    // Only "0.1", "1.0" and "1.1" are read: a canonical version no build wrote ("0.2", "0.0", "1") is not a version either.
     ...["0.2", "0.0", "1", "1.00", "01.0", "1.0.0", "v1.0", " 1.0"].map((version) => ({
       case: `version ${JSON.stringify(version)}`,
       text: fileWith((file) => (file.version = version)),
@@ -707,8 +796,33 @@ describe("parseProjectFile", () => {
       case: "a very long newer version",
       text: fileWith((file) => (file.version = "1".repeat(1000))),
       rule: "file-version-newer",
-      fragment: `The file has version ${"1".repeat(40)}…, newer than version 1.0 that this app reads`,
+      fragment: `The file has version ${"1".repeat(40)}…, newer than version 1.1 that this app reads`,
     },
+    {
+      case: "a 1.1 file without forecastCalculation",
+      text: fileWith((file) => delete file.forecastCalculation),
+      rule: "file-not-a-project",
+      fragment: "The file is not a project file: forecastCalculation is missing.",
+    },
+    ...(
+      [
+        ["yes", "text"],
+        [1, "a number"],
+        [null, "null"],
+      ] as const
+    ).map(([value, type]) => ({
+      case: `forecastCalculation written as ${JSON.stringify(value)}`,
+      text: fileWith((file) => (file.forecastCalculation = value)),
+      rule: "file-not-a-project" as const,
+      fragment: `The file is not a project file: forecastCalculation must be true or false, not ${type}.`,
+    })),
+    // 0.1 and 1.0 have no forecastCalculation key: a hand edit that adds one must raise the version too.
+    ...["0.1", "1.0"].map((version) => ({
+      case: `forecastCalculation in a ${version} file`,
+      text: fileWith((file) => (file.version = version)),
+      rule: "file-not-a-project" as const,
+      fragment: "The file is not a project file: forecastCalculation is not a known field.",
+    })),
     {
       case: "a key on FINISH",
       text: fileWith((file) => (file.finish = { date: "2026-12-01" })),
@@ -959,10 +1073,10 @@ describe("parseProjectFile", () => {
 
   it("checks the version before the shape", () => {
     const text = fileWith((file) => {
-      file.version = "1.1";
+      file.version = "1.2";
       file.colour = "red";
     });
-    expectRejected(parseProjectFile(text, CONTEXT), "file-version-newer", "1.1");
+    expectRejected(parseProjectFile(text, CONTEXT), "file-version-newer", "1.2");
   });
 
   it("checks unique ids before the Validation Errors", () => {

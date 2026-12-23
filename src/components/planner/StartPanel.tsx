@@ -28,7 +28,8 @@ interface StartPanelProps {
  * value; committed, that clears the date, as the browsers' own clear control
  * does. An impossible or partly filled date also reads as an empty value, but
  * with `validity.badInput` set: committed, it keeps the date and names the
- * START date rule.
+ * START date rule. While forecast calculation is off, the date stays editable
+ * and a note says it is used once forecast calculation is turned on.
  */
 export function StartPanel({ project, today, setStartDate, focusRequest }: StartPanelProps) {
   const dateRef = useRef<HTMLInputElement>(null);
@@ -66,7 +67,12 @@ export function StartPanel({ project, today, setStartDate, focusRequest }: Start
       ? undefined
       : weekendMoveNote({ baseDate: base.baseDate, movedFromWeekend: base.movedFromWeekend }),
   ].filter((sentence) => sentence !== undefined);
-  const note = notes.length === 0 ? undefined : notes.join(" ");
+  // While forecast calculation is off nothing is forecast, so the forecast notes give way to one that says so.
+  const note = !project.forecastCalculation
+    ? "Forecast calculation is off: this date is used when it is turned on."
+    : notes.length === 0
+      ? undefined
+      : notes.join(" ");
 
   function commit(value: string) {
     // Before the unchanged-value return: with START unset, an unreadable date is "" too.

@@ -116,6 +116,7 @@ function PlannerView({ state, focusNewTaskOnMount }: { state: ProjectState; focu
     setCompletionDate,
     setStartDate,
     setDayCountingMode,
+    setForecastCalculation,
     setProjectName,
     replaceProject,
     replacements,
@@ -183,7 +184,7 @@ function PlannerView({ state, focusNewTaskOnMount }: { state: ProjectState; focu
 
   return (
     <div className="flex h-full flex-col">
-      {/* Wraps instead of overlapping when the three groups do not fit one line; the forecast stays right-aligned. */}
+      {/* The controls wrap instead of overlapping when they do not fit one line; the forecast is always a row of its own below them. */}
       <header className="flex flex-wrap items-start gap-x-6 gap-y-3 border-b px-4 py-3">
         <NewTaskForm ref={newTaskInputRef} createTask={createTask} />
         {/* Keyed by the replacement count, so the name draft starts over from an imported name. */}
@@ -194,10 +195,12 @@ function PlannerView({ state, focusNewTaskOnMount }: { state: ProjectState; focu
           replaceProject={handleReplaceProject}
           dayCountingMode={project.dayCountingMode}
           setDayCountingMode={setDayCountingMode}
+          forecastCalculation={project.forecastCalculation}
+          setForecastCalculation={setForecastCalculation}
           hasUnexportedChanges={hasUnexportedChanges}
           markExported={markExported}
         />
-        <div className="ml-auto">
+        <div className="basis-full">
           <ForecastSummary forecast={projectForecast} tasks={project.tasks} startDate={project.start.date} />
         </div>
       </header>

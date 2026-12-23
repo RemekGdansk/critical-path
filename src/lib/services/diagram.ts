@@ -52,16 +52,22 @@ export interface TaskDiagramNode extends DiagramNodeBase {
   name: string;
   /**
    * The Duration as it reads on screen ("5 days", "1 weekday"); absent when the
-   * Task has none. A Done Task's node shows its completion date instead.
+   * Task has none or forecast calculation is off. A Done Task's node shows its
+   * completion date instead.
    */
   durationText?: string;
   status: TaskStatus;
   /** A Done Task's completion date (ISO yyyy-mm-dd); only a Done Task has one. */
   completionDate?: string;
-  /** The Task's duration-missing Validation Warning, from validationWarnings. */
+  /** The Task's duration-missing Validation Warning, from validationWarnings; never while forecast calculation is off. */
   durationMissing: boolean;
-  /** On some longest chain of remaining work, from remainingWork; never while a Validation Warning exists. */
+  /**
+   * On some longest chain of remaining work, from remainingWork; never while a
+   * Validation Warning exists or forecast calculation is off.
+   */
   critical: boolean;
+  /** The project's forecast calculation setting, so the node can give its name more room while it is off. */
+  forecastCalculation: boolean;
 }
 
 export interface FinishDiagramNode extends DiagramNodeBase {
@@ -135,24 +141,29 @@ export function startAccessibleName(date: string | undefined): string {
  * as a Validation Warning, then "In Progress" when it is, then whether it is
  * on the critical path; a To Do Task's Status goes unsaid. A warned Task is
  * never critical: the schedule is withheld while any Validation Warning exists.
+ * While forecast calculation is off, the name and the Status only ("A", "A,
+ * In Progress"): no Duration, no warning and no critical path.
  */
 export function taskAccessibleName(
   task: Task,
   durationMissing: boolean,
   mode: DayCountingMode,
   critical: boolean,
+  forecastCalculation: boolean,
 ): string {
   if (task.status === "done")
     return task.completionDate === undefined
       ? `${task.name}, ${taskStatusName("done")}`
       : `${task.name}, ${taskStatusName("done")} on ${task.completionDate}`;
-  const duration = durationMissing
-    ? `${task.name}, no Duration (Validation Warning)`
-    : task.duration === undefined
-      ? task.name
-      : `${task.name}, ${formatDuration(task.duration, mode)}`;
+  const duration = !forecastCalculation
+    ? task.name
+    : durationMissing
+      ? `${task.name}, no Duration (Validation Warning)`
+      : task.duration === undefined
+        ? task.name
+        : `${task.name}, ${formatDuration(task.duration, mode)}`;
   const status = task.status === "in-progress" ? `${duration}, ${taskStatusName("in-progress")}` : duration;
-  return critical ? `${status}, on the critical path` : status;
+  return critical && forecastCalculation ? `${status}, on the critical path` : status;
 }
 
 /** The only way the START date and its accessible name enter the Diagram. */
@@ -165,14 +176,16 @@ function edge(source: DiagramNodeId, target: DiagramNodeId, kind: DiagramEdgeKin
   return { id: `${source}->${target}`, source, target, kind, critical };
 }
 
-/** The critical Tasks and links of the schedule; while it is withheld, nothing is critical. */
+/** The critical Tasks and links of the schedule; while it is withheld or forecast calculation is off, nothing is critical. */
 interface CriticalPath {
   isTaskCritical: (taskId: TaskId) => boolean;
   isLinkCritical: (predecessorId: TaskId, taskId: TaskId) => boolean;
 }
 
+const NOTHING_CRITICAL: CriticalPath = { isTaskCritical: () => false, isLinkCritical: () => false };
+
 function criticalPath(schedule: RemainingWork): CriticalPath {
-  if (schedule.kind === "withheld") return { isTaskCritical: () => false, isLinkCritical: () => false };
+  if (schedule.kind === "withheld") return NOTHING_CRITICAL;
   const { criticalTaskIds, criticalLinks } = schedule;
   return {
     isTaskCritical: (taskId) => criticalTaskIds.has(taskId),
@@ -181,7 +194,11 @@ function criticalPath(schedule: RemainingWork): CriticalPath {
 }
 
 /** Nodes in a stable order: START, Tasks in creation order, FINISH. */
-function projectNodes(project: Pick<Project, "tasks" | "dayCountingMode">, critical: CriticalPath): DiagramNode[] {
+function projectNodes(
+  project: Pick<Project, "tasks" | "dayCountingMode" | "forecastCalculation">,
+  critical: CriticalPath,
+): DiagramNode[] {
+  const { forecastCalculation } = project;
   const warned = new Set(validationWarnings(project).map((warning) => warning.taskId));
   return [
     {
@@ -200,18 +217,26 @@ function projectNodes(project: Pick<Project, "tasks" | "dayCountingMode">, criti
         size: TASK_NODE_SIZE,
         taskId: task.id,
         name: task.name,
-        ...(task.duration === undefined
+        ...(task.duration === undefined || !forecastCalculation
           ? {}
           : { durationText: formatDuration(task.duration, project.dayCountingMode) }),
         status: task.status,
         ...(task.completionDate === undefined ? {} : { completionDate: task.completionDate }),
         durationMissing,
         critical: isCritical,
-        accessibleName: taskAccessibleName(task, durationMissing, project.dayCountingMode, isCritical),
+        forecastCalculation,
+        accessibleName: taskAccessibleName(
+          task,
+          durationMissing,
+          project.dayCountingMode,
+          isCritical,
+          forecastCalculation,
+        ),
         editable: true,
       };
     }),
-    // FINISH has nothing to edit.
+    // FINISH has nothing to edit. While forecast calculation is off, a node shows
+    // no Duration and nothing is warned or critical.
     {
       kind: "finish",
       id: FINISH_NODE_ID,
@@ -269,12 +294,15 @@ function projectEdges(project: Pick<Project, "tasks">, critical: CriticalPath): 
  * date with withStartDate. The critical path depends only on the Tasks, never
  * on the START date or today, which shift every remaining Task alike.
  *
+ * While forecast calculation is off, nothing is critical and remainingWork
+ * is never asked.
+ *
  * Throws "The project contains a cycle." on a cycle, as remainingWork does,
- * unless the schedule is withheld for a Validation Warning; a `CheckedProject`
- * never holds a cycle.
+ * unless the schedule is withheld for a Validation Warning or forecast
+ * calculation is off; a `CheckedProject` never holds a cycle.
  */
-export function projectDiagram(project: Pick<Project, "tasks" | "dayCountingMode">): Diagram {
-  const critical = criticalPath(remainingWork(project));
+export function projectDiagram(project: Pick<Project, "tasks" | "dayCountingMode" | "forecastCalculation">): Diagram {
+  const critical = project.forecastCalculation ? criticalPath(remainingWork(project)) : NOTHING_CRITICAL;
   return { nodes: projectNodes(project, critical), edges: projectEdges(project, critical) };
 }
 
