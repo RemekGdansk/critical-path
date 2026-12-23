@@ -7,6 +7,7 @@
 //
 // Usage: node scripts/sync-roadmap.mjs [--dry-run]
 // Auth: the `gh` CLI; it needs the `repo` and `project` scopes (or GH_TOKEN with the same access).
+// Runtime: Node with built-in type stripping (see .nvmrc), since it imports ./roadmap/stale-issues.ts.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 

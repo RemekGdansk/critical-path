@@ -1,7 +1,7 @@
 ---
 change_id: roadmap-sync-skip-done-items
 title: Stop roadmap sync warnings for issues of finished items
-status: implemented
+status: impl_reviewed
 created: 2026-12-23
 updated: 2026-12-23
 archived_at: null
