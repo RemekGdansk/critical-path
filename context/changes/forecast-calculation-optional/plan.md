@@ -339,10 +339,10 @@ No stored data besides exported files. Files of version 0.1 and 1.0 import with 
 
 #### Automated
 
-- [x] 4.1 E2E passes: `npm run test:e2e`
-- [x] 4.2 Full gate passes: `npm run lint && npx astro check && npm test && npm run build && npm run check:csp`
+- [x] 4.1 E2E passes: `npm run test:e2e` — f7dbcc5
+- [x] 4.2 Full gate passes: `npm run lint && npx astro check && npm test && npm run build && npm run check:csp` — f7dbcc5
 
 #### Manual
 
-- [x] 4.3 `npm run build && npm run preview`: toggling shows no CSP error in the console
-- [x] 4.4 A long Task name reads over two lines with forecast calculation off and on one truncated line with it on
+- [x] 4.3 `npm run build && npm run preview`: toggling shows no CSP error in the console — f7dbcc5
+- [x] 4.4 A long Task name reads over two lines with forecast calculation off and on one truncated line with it on — f7dbcc5

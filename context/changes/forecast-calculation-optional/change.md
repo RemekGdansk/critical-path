@@ -1,7 +1,7 @@
 ---
 change_id: forecast-calculation-optional
 title: Toggle to turn forecast calculation on or off, saved in the project file
-status: implementing
+status: implemented
 created: 2026-12-23
 updated: 2026-12-23
 archived_at: null
