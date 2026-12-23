@@ -44,10 +44,10 @@ Early-stage project planning needs near-zero-friction task capture, with details
 
 ## At a glance
 
-| ID   | Change ID                     | Outcome (user can …)                                                                          | Prerequisites | PRD refs                   | Status |
-| ---- | ----------------------------- | --------------------------------------------------------------------------------------------- | ------------- | -------------------------- | ------ |
-| S-09 | forecast-calculation-optional | user can turn forecast calculation off and back on, and the setting round-trips through files | —             | MS-01, MS-02, MS-03, MS-04 | done   |
-| S-10 | roadmap-sync-skip-done-items  | maintainer can sync the roadmap without warnings for issues a closed milestone finished       | —             | MS-05                      | ready  |
+| ID   | Change ID                     | Outcome (user can …)                                                                          | Prerequisites | PRD refs                   | Status      |
+| ---- | ----------------------------- | --------------------------------------------------------------------------------------------- | ------------- | -------------------------- | ----------- |
+| S-09 | forecast-calculation-optional | user can turn forecast calculation off and back on, and the setting round-trips through files | —             | MS-01, MS-02, MS-03, MS-04 | done        |
+| S-10 | roadmap-sync-skip-done-items  | maintainer can sync the roadmap without warnings for issues a closed milestone finished       | —             | MS-05                      | in-progress |
 
 ## Baseline
 
@@ -89,7 +89,7 @@ None: every layer the milestone touches is present in the Baseline.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** The check exists to catch drift; skipping too much would hide a roadmap item deleted by mistake, so the exemption is limited to closed issues of items `## Done` lists.
-- **Status:** ready
+- **Status:** in-progress
 
 ## Backlog Handoff
 

@@ -1,12 +1,17 @@
 // Mirrors context/foundation/roadmap.md into GitHub: one issue per roadmap item (F-NN, S-NN), the
 // milestone, "blocked by" dependencies from Prerequisites, and the fields of the roadmap Project.
 // One-way on purpose: roadmap.md is the source of truth, GitHub is a view of it. The script never
-// deletes or reopens issues; drift it will not fix is printed as a warning.
+// deletes or reopens issues; drift it will not fix is printed as a warning. An issue whose item has
+// left Foundations/Slices is not drift when it is closed and the item is listed under `## Done` (a
+// closed milestone finished it): it is counted, not warned about (scripts/roadmap/stale-issues.ts).
 //
 // Usage: node scripts/sync-roadmap.mjs [--dry-run]
 // Auth: the `gh` CLI; it needs the `repo` and `project` scopes (or GH_TOKEN with the same access).
+// Runtime: Node with built-in type stripping (see .nvmrc), since it imports ./roadmap/stale-issues.ts.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+
+import { staleIssueVerdicts } from "./roadmap/stale-issues.ts";
 
 const ROADMAP_PATH = "context/foundation/roadmap.md";
 const PROJECT_OWNER = "RemekGdansk";
@@ -369,7 +374,8 @@ function ref(item, issue) {
 
 // ---------- main ----------
 
-const { milestone, items } = parseRoadmap(readFileSync(ROADMAP_PATH, "utf8"));
+const roadmapText = readFileSync(ROADMAP_PATH, "utf8");
+const { milestone, items } = parseRoadmap(roadmapText);
 const repo = ghJson(["repo", "view", "--json", "nameWithOwner"]).nameWithOwner;
 console.log(`${dryRun ? "Dry run: " : ""}syncing ${items.length} roadmap items of "${milestone.title}" to ${repo}\n`);
 
@@ -397,9 +403,14 @@ for (const item of items) {
   syncProjectItem(repo, item, issue, project);
 }
 
-for (const [id, issue] of issuesByMarker) {
-  if (!issuesById.has(id))
-    warn(`#${issue.number} mirrors ${id}, which is no longer under ${ITEM_SECTIONS.join("/")} in the roadmap`);
+// Issues whose item has left Foundations/Slices: closed ones listed under `## Done` are finished, the rest are drift.
+const staleIssues = [...issuesByMarker]
+  .filter(([id]) => !issuesById.has(id))
+  .map(([id, issue]) => ({ id, number: issue.number, state: issue.state }));
+let skippedDone = 0;
+for (const verdict of staleIssueVerdicts(roadmapText, staleIssues)) {
+  if (verdict.kind === "warn") warn(verdict.message);
+  else skippedDone += 1;
 }
 if (milestone.status === "closed" && githubMilestone.state === "open" && githubMilestone.number) {
   step(`close milestone "${milestone.title}"`, () =>
@@ -408,4 +419,5 @@ if (milestone.status === "closed" && githubMilestone.state === "open" && githubM
 }
 
 console.log(`\n${changes === 0 ? "Already in sync." : `${changes} change(s) ${dryRun ? "planned" : "applied"}.`}`);
+if (skippedDone > 0) console.log(`Skipped ${skippedDone} closed issue(s) whose items are listed under ## Done.`);
 for (const message of warnings) console.log(`warning: ${message}`);
