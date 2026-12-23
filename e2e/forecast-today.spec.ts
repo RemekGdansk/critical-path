@@ -44,9 +44,9 @@ async function addTaskWithDuration(page: Page, name: string, days: number) {
 async function expectForecastFromToday(page: Page, today: string, unconstrained: string, constrained: string) {
   await expect(page.getByRole("status").filter({ hasText: "Project Finish Date" })).toHaveText(
     new RegExp(
-      `Resource-Unconstrained Project Finish Date\\s*${unconstrained}\\s*` +
-        `Resource-Constrained Project Finish Date\\s*${constrained}\\s*` +
-        `Critical-path time\\s*3 days\\s*·\\s*Total-work time\\s*5 days\\s*` +
+      `Resource-Unconstrained Project Finish Date\\s*${unconstrained}\\s*·\\s*` +
+        `Resource-Constrained Project Finish Date\\s*${constrained}\\s*·\\s*` +
+        `Critical-path time\\s*3 days\\s*·\\s*Total-work time\\s*5 days\\s*·\\s*` +
         `START date ${START_DATE} is in the past: forecasting from today, ${today}\\.`,
     ),
   );
