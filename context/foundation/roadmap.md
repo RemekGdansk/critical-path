@@ -22,8 +22,8 @@ milestone_status: open
 
 **M-2: Optional forecast calculation** — Status: open
 
-- **Intent:** Let a planner turn forecast calculation off for a project that only needs its task graph, so the diagram shows no Durations, Validation Warnings or forecast and gives Task names more room, without losing any Duration already set or breaking files exported before. Alongside it, keep the roadmap sync's output readable by no longer warning about issues of items a closed milestone finished.
-- **Source materials:** user description (anchors below), recorded in `context/changes/forecast-calculation-optional/change.md`; MS-05 added from the user's request on 2026-12-23
+- **Intent:** Let a planner turn forecast calculation off for a project that only needs its task graph, so the diagram shows no Durations, Validation Warnings or forecast and gives Task names more room, without losing any Duration already set or breaking files exported before. Alongside it, keep the roadmap sync's output readable by no longer warning about issues of items a closed milestone finished, and warn before leaving the page with unexported changes.
+- **Source materials:** user description (anchors below), recorded in `context/changes/forecast-calculation-optional/change.md`; MS-05 and MS-06 added from the user's requests on 2026-12-23
 - **Done when:** every S-NN below is `done`, and the PRD describes forecast calculation (the change's plan adds it), so tests keep a PRD oracle.
 - **Scope anchors:**
   - MS-01: User can turn forecast calculation on or off per project; when on, the app behaves as it does now; a new project has it on.
@@ -31,6 +31,7 @@ milestone_status: open
   - MS-03: While forecast calculation is off, Durations can still be set in the panel and are kept in the exported file.
   - MS-04: The setting is saved in the exported file, which has version `"1.1"`; files exported before are imported with forecast calculation on.
   - MS-05: The roadmap sync (`scripts/sync-roadmap.mjs`) no longer warns about a closed issue whose item is listed under `## Done`; it still warns about an issue whose item has left the roadmap any other way.
+  - MS-06: The user is asked by the browser to confirm before closing the tab, refreshing or navigating away while the project has changes that were not exported; with every change exported, leaving needs no confirmation. Nothing is stored on the device.
 
 ## Vision recap
 
@@ -44,10 +45,11 @@ Early-stage project planning needs near-zero-friction task capture, with details
 
 ## At a glance
 
-| ID   | Change ID                     | Outcome (user can …)                                                                          | Prerequisites | PRD refs                   | Status      |
-| ---- | ----------------------------- | --------------------------------------------------------------------------------------------- | ------------- | -------------------------- | ----------- |
-| S-09 | forecast-calculation-optional | user can turn forecast calculation off and back on, and the setting round-trips through files | —             | MS-01, MS-02, MS-03, MS-04 | done        |
-| S-10 | roadmap-sync-skip-done-items  | maintainer can sync the roadmap without warnings for issues a closed milestone finished       | —             | MS-05                      | in-progress |
+| ID   | Change ID                        | Outcome (user can …)                                                                          | Prerequisites | PRD refs                   | Status      |
+| ---- | -------------------------------- | --------------------------------------------------------------------------------------------- | ------------- | -------------------------- | ----------- |
+| S-09 | forecast-calculation-optional    | user can turn forecast calculation off and back on, and the setting round-trips through files | —             | MS-01, MS-02, MS-03, MS-04 | done        |
+| S-10 | roadmap-sync-skip-done-items     | maintainer can sync the roadmap without warnings for issues a closed milestone finished       | —             | MS-05                      | in-progress |
+| S-11 | unexported-changes-leave-warning | user is asked to confirm before leaving the page with unexported changes                      | —             | FR-015, MS-06              | ready       |
 
 ## Baseline
 
@@ -85,26 +87,38 @@ None: every layer the milestone touches is present in the Baseline.
 - **Change ID:** roadmap-sync-skip-done-items
 - **PRD refs:** MS-05
 - **Prerequisites:** —
-- **Parallel with:** S-09
+- **Parallel with:** S-09, S-11
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** The check exists to catch drift; skipping too much would hide a roadmap item deleted by mistake, so the exemption is limited to closed issues of items `## Done` lists.
 - **Status:** in-progress
 
+### S-11: Warn before leaving with unexported changes
+
+- **Outcome:** a user who closes the tab, refreshes or navigates away while the project has unexported changes is asked by the browser to confirm first; a user whose changes are all exported leaves with no prompt.
+- **Change ID:** unexported-changes-leave-warning
+- **PRD refs:** FR-015, MS-06
+- **Prerequisites:** —
+- **Parallel with:** S-10
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** It reuses S-08's detection of changes that were not exported. It prevents the loss by asking rather than storing, and is the only planned protection against accidental data loss: keeping project data in browser storage is not planned (PRD FR-015, Access Control and Non-Goals). Browsers show their own generic prompt text, which the app cannot change.
+- **Status:** ready
+
 ## Backlog Handoff
 
-| Roadmap ID | Change ID                     | Suggested issue title                                          | Ready for `/10x-plan` | Notes                                         |
-| ---------- | ----------------------------- | -------------------------------------------------------------- | --------------------- | --------------------------------------------- |
-| S-09       | forecast-calculation-optional | Turn forecast calculation on or off, saved in the project file | yes                   | Run `/10x-plan forecast-calculation-optional` |
-| S-10       | roadmap-sync-skip-done-items  | Stop roadmap sync warnings for issues of finished items        | yes                   | Run `/10x-plan roadmap-sync-skip-done-items`  |
+| Roadmap ID | Change ID                        | Suggested issue title                                          | Ready for `/10x-plan` | Notes                                            |
+| ---------- | -------------------------------- | -------------------------------------------------------------- | --------------------- | ------------------------------------------------ |
+| S-09       | forecast-calculation-optional    | Turn forecast calculation on or off, saved in the project file | yes                   | Run `/10x-plan forecast-calculation-optional`    |
+| S-10       | roadmap-sync-skip-done-items     | Stop roadmap sync warnings for issues of finished items        | yes                   | Run `/10x-plan roadmap-sync-skip-done-items`     |
+| S-11       | unexported-changes-leave-warning | Warn before leaving the page with unexported changes           | yes                   | Run `/10x-plan unexported-changes-leave-warning` |
 
 ## Open Roadmap Questions
 
-None open. Every behaviour decision for S-09 is recorded in `context/changes/forecast-calculation-optional/change.md`; S-10's rule is in its Outcome.
+None open. Every behaviour decision for S-09 is recorded in `context/changes/forecast-calculation-optional/change.md`; S-10's rule and S-11's behaviour (warn, not store) are in their Outcomes.
 
 ## Parked
 
-- **FR-015: unsaved work survives a tab refresh or close** — Why parked: nice-to-have stretch goal per PRD (resolved 2026-09-19); with `top_blocker: time`, built only if time allows after the milestone's slices.
 - **FR-018: draw a dependency directly on the diagram** — Why parked: nice-to-have stretch goal per PRD; side-panel editing (S-01) covers the must-have path.
 - **Resources, assignees, capacity or resource leveling** — Why parked: PRD §Non-Goals.
 - **Parallelism levels other than 1** — Why parked: PRD §Non-Goals; planned after the MVP.

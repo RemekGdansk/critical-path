@@ -176,8 +176,8 @@ Validation has two explicit levels:
   > Socrates: Counter-argument considered: "a diff-friendly text file will be hand-edited in version control." Resolution: the file stays human-readable and stable across exports (e.g. ordering, ids) so hand edits and diffs remain meaningful.
 - FR-014: User can import a previously exported file and get exactly the same project back; a file containing any Validation Error (e.g. cycle, unknown ids, broken START/FINISH rules, broken Done rules) is rejected with a clear error; a file with Validation Warnings is imported and its warnings are shown; a file exported before the forecast calculation setting existed imports with forecast calculation on. Priority: must-have
   > Socrates: Counter-argument considered: "hand-edited files may be invalid." Resolution: files with Validation Errors are rejected with a clear error.
-- FR-015: User's unsaved work survives a tab refresh or close. Priority: nice-to-have
-  > Socrates: Counter-argument considered: "losing work to an accidental tab close / data lingering on shared machines." Resolution: no counter-argument; stays nice-to-have.
+- FR-015: User is asked by the browser to confirm before closing the tab, refreshing or navigating away while the project has changes that were not exported; with every change exported, leaving needs no confirmation. Priority: nice-to-have
+  > Socrates: Counter-argument considered: "losing work to an accidental tab close / data lingering on shared machines." Resolution (revised 2026-12-23): project data is never kept in browser storage, so no data lingers on a shared machine; a confirmation before leaving with unexported changes is the only protection against accidental data loss. Originally: "User's unsaved work survives a tab refresh or close."
 
 ## Non-Functional Requirements
 
@@ -202,7 +202,7 @@ The user encounters the rule continuously while editing: the critical path(s) of
 
 ## Access Control
 
-Single user; no auth; no roles. Whoever opens the app in their browser has full control over the project they load. No account is created and no project data leaves the user's device. The exported plain-text file is the source of truth for saving and sharing work (sharing happens outside the app, e.g. via version control); the app additionally keeps unsaved work on the device so that closing the tab or refreshing does not lose it (nice-to-have for MVP; see FR-015). The absence of login is a deliberate product property: it is what makes the tool usable under corporate data and security policies.
+Single user; no auth; no roles. Whoever opens the app in their browser has full control over the project they load. No account is created and no project data leaves the user's device. The exported plain-text file is the source of truth for saving and sharing work (sharing happens outside the app, e.g. via version control); the app keeps no project data in browser storage, and instead asks the user to confirm before the page is closed or refreshed while the project has changes that were not exported (see FR-015). The absence of login is a deliberate product property: it is what makes the tool usable under corporate data and security policies.
 
 ## Non-Goals
 
@@ -214,6 +214,7 @@ Single user; no auth; no roles. Whoever opens the app in their browser has full 
 - No issue-tracker integration — no import from or export to an issue tracker.
 - No Gantt or timeline view — the auto-arranged dependency diagram is the only view.
 - No manual layout — users cannot position nodes, and no layout is stored in the exported file; this keeps attention on content.
+- No keeping project data in browser storage — unsaved work is not restored after a refresh, a closed tab or a crash; the confirmation before leaving with unexported changes (FR-015) is the only protection against accidental data loss, and the exported file is the only saved copy.
 - No Task-level dates — no planned start dates or "start no earlier than" constraints per Task; only START has a date.
 - No estimate ranges — one Duration per Task; no optimistic/pessimistic or probabilistic forecasts.
 - No holiday calendars and no sub-day Duration units — Day is the only unit; weekdays mode skips only Saturdays and Sundays.
