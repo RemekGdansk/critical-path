@@ -2,6 +2,8 @@
 
 A single-user, browser-only project planner built around the critical path. There is no login, no database and no server logic: project data never leaves the device, and the app is meant to keep working offline.
 
+The exported file is the only saved copy of a project: nothing is kept in browser storage. The browser asks you to confirm before you close the tab, refresh or navigate away while the project has changes that were not exported.
+
 ## Tech Stack
 
 - [Astro](https://astro.build/) v7 - static output; the whole application is a client-only React island
