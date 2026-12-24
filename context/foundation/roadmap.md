@@ -46,12 +46,12 @@ Early-stage project planning needs near-zero-friction task capture, with details
 
 ## At a glance
 
-| ID   | Change ID                        | Outcome (user can …)                                                                          | Prerequisites | PRD refs                   | Status      |
-| ---- | -------------------------------- | --------------------------------------------------------------------------------------------- | ------------- | -------------------------- | ----------- |
-| S-09 | forecast-calculation-optional    | user can turn forecast calculation off and back on, and the setting round-trips through files | —             | MS-01, MS-02, MS-03, MS-04 | done        |
-| S-10 | roadmap-sync-skip-done-items     | maintainer can sync the roadmap without warnings for issues a closed milestone finished       | —             | MS-05                      | done        |
-| S-11 | unexported-changes-leave-warning | user is asked to confirm before leaving the page with unexported changes                      | —             | FR-015, MS-06              | done        |
-| S-12 | roadmap-sync-close-milestones    | maintainer can sync the roadmap and have the GitHub milestones of finished milestones closed  | —             | MS-07                      | in-progress |
+| ID   | Change ID                        | Outcome (user can …)                                                                          | Prerequisites | PRD refs                   | Status |
+| ---- | -------------------------------- | --------------------------------------------------------------------------------------------- | ------------- | -------------------------- | ------ |
+| S-09 | forecast-calculation-optional    | user can turn forecast calculation off and back on, and the setting round-trips through files | —             | MS-01, MS-02, MS-03, MS-04 | done   |
+| S-10 | roadmap-sync-skip-done-items     | maintainer can sync the roadmap without warnings for issues a closed milestone finished       | —             | MS-05                      | done   |
+| S-11 | unexported-changes-leave-warning | user is asked to confirm before leaving the page with unexported changes                      | —             | FR-015, MS-06              | done   |
+| S-12 | roadmap-sync-close-milestones    | maintainer can sync the roadmap and have the GitHub milestones of finished milestones closed  | —             | MS-07                      | done   |
 
 ## Baseline
 
@@ -117,7 +117,7 @@ None: every layer the milestone touches is present in the Baseline.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** The sync closes a GitHub milestone only when the roadmap's Status reads `closed`, but the roadmap writes `done`, so it never does; it also looks only at the current milestone, so one that is closed and replaced between two syncs is missed. Closing by mistake would hide open work, so only milestones the roadmap records as finished may be closed.
-- **Status:** in-progress
+- **Status:** done
 
 ## Backlog Handoff
 
@@ -164,3 +164,4 @@ None open. Every behaviour decision for S-09 is recorded in `context/changes/for
 - **S-09: user can turn forecast calculation off for a project, see the diagram without Durations, Validation Warnings, forecast or critical-path highlight and with more room for Task names, still set Durations in the panel, turn it back on to see the forecast again, and get the setting back after export and import; files exported before import with forecast calculation on.** — Archived 2026-12-23 → `context/archive/2026-12-23-forecast-calculation-optional/`. Lesson: —.
 - **S-10: maintainer can run the roadmap sync after a milestone closes and see warnings only for real drift: an issue that is closed and whose item is listed under `## Done` raises no warning, while an issue whose item is gone from the roadmap without a `## Done` entry, or is still open, still does.** — Archived 2026-12-23 → `context/archive/2026-12-23-roadmap-sync-skip-done-items/`. Lesson: —.
 - **S-11: a user who closes the tab, refreshes or navigates away while the project has unexported changes is asked by the browser to confirm first; a user whose changes are all exported leaves with no prompt.** — Archived 2026-12-24 → `context/archive/2026-12-24-unexported-changes-leave-warning/`. Lesson: —.
+- **S-12: maintainer can run the roadmap sync after a milestone is marked done and find its GitHub milestone closed, with no step by hand; an earlier finished milestone still open on GitHub (M-1 today) is closed too, and the GitHub milestone of an open milestone stays open.** — Archived 2026-12-24 → `context/archive/2026-12-24-roadmap-sync-close-milestones/`. Lesson: —.
