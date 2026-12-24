@@ -76,6 +76,19 @@ export function Planner({ initialProject: givenProject, initialSelection }: Plan
     [project],
   );
 
+  // Cancelling the event makes the browser ask before the tab is closed,
+  // refreshed or navigated away from, in its own words. Here rather than in
+  // PlannerView, so it still asks while the crash fallback is shown.
+  useEffect(() => {
+    function handleBeforeUnload(event: BeforeUnloadEvent) {
+      if (hasUnexportedChanges()) event.preventDefault();
+    }
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [hasUnexportedChanges]);
+
   return (
     <RenderErrorBoundary
       key={goBacks}

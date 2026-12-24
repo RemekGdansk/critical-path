@@ -45,11 +45,11 @@ Early-stage project planning needs near-zero-friction task capture, with details
 
 ## At a glance
 
-| ID   | Change ID                        | Outcome (user can …)                                                                          | Prerequisites | PRD refs                   | Status |
-| ---- | -------------------------------- | --------------------------------------------------------------------------------------------- | ------------- | -------------------------- | ------ |
-| S-09 | forecast-calculation-optional    | user can turn forecast calculation off and back on, and the setting round-trips through files | —             | MS-01, MS-02, MS-03, MS-04 | done   |
-| S-10 | roadmap-sync-skip-done-items     | maintainer can sync the roadmap without warnings for issues a closed milestone finished       | —             | MS-05                      | done   |
-| S-11 | unexported-changes-leave-warning | user is asked to confirm before leaving the page with unexported changes                      | —             | FR-015, MS-06              | ready  |
+| ID   | Change ID                        | Outcome (user can …)                                                                          | Prerequisites | PRD refs                   | Status      |
+| ---- | -------------------------------- | --------------------------------------------------------------------------------------------- | ------------- | -------------------------- | ----------- |
+| S-09 | forecast-calculation-optional    | user can turn forecast calculation off and back on, and the setting round-trips through files | —             | MS-01, MS-02, MS-03, MS-04 | done        |
+| S-10 | roadmap-sync-skip-done-items     | maintainer can sync the roadmap without warnings for issues a closed milestone finished       | —             | MS-05                      | done        |
+| S-11 | unexported-changes-leave-warning | user is asked to confirm before leaving the page with unexported changes                      | —             | FR-015, MS-06              | in-progress |
 
 ## Baseline
 
@@ -103,7 +103,7 @@ None: every layer the milestone touches is present in the Baseline.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** It reuses S-08's detection of changes that were not exported. It prevents the loss by asking rather than storing, and is the only planned protection against accidental data loss: keeping project data in browser storage is not planned (PRD FR-015, Access Control and Non-Goals). Browsers show their own generic prompt text, which the app cannot change.
-- **Status:** ready
+- **Status:** in-progress
 
 ## Backlog Handoff
 

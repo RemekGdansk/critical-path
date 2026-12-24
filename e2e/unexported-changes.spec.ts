@@ -5,6 +5,8 @@
 // it would show here as a console error.
 // The decision and the dialog are unit-tested in src/hooks/useProject.test.ts,
 // src/components/planner/Planner.test.ts and src/components/planner/RenderCrashFallback.test.ts.
+// Also roadmap S-11 / FR-015: leaving the page with unexported changes must raise the browser's own
+// confirmation, which jsdom cannot show; the decision to ask is unit-tested in Planner.test.ts.
 // seed: e2e/seed.spec.ts
 import { expect, test, type Page } from "@playwright/test";
 
@@ -94,5 +96,52 @@ test.describe("unexported changes in the built app", () => {
     expect(consoleErrors).toEqual([]);
 
     // No cleanup: the project lives only in this page's memory and is gone when the context closes.
+  });
+
+  test("Refresh and closing the tab ask while an edit is unexported, and refresh asks nothing once it is exported", async ({
+    page,
+  }) => {
+    const consoleErrors = collectConsoleErrors(page);
+    await openPlanner(page);
+    const newTask = page.getByRole("textbox", { name: "New Task" });
+    await newTask.fill("Keep me");
+    await newTask.press("Enter");
+    const keepMe = page.getByRole("button", { name: "Keep me, no Duration" });
+    await expect(keepMe).toBeVisible();
+
+    // Every confirmation is declined, as a user who chooses to stay.
+    const asked: string[] = [];
+    page.on("dialog", (dialog) => {
+      asked.push(dialog.type());
+      void dialog.dismiss();
+    });
+
+    // A refresh that is declined never loads, so it is started from the page and not awaited as a navigation.
+    await page.evaluate(() => {
+      window.location.reload();
+    });
+    await expect.poll(() => asked).toEqual(["beforeunload"]);
+    await expect(keepMe).toBeVisible();
+
+    // Closing the tab; Playwright runs the page's unload handlers only when told to.
+    await page.close({ runBeforeUnload: true });
+    await expect.poll(() => asked).toEqual(["beforeunload", "beforeunload"]);
+    await expect(keepMe).toBeVisible();
+
+    await page.getByRole("textbox", { name: "Project name" }).fill("Kept plan");
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Export" }).click();
+    expect((await download).suggestedFilename()).toBe("Kept plan.json");
+    // The download itself does not count as leaving.
+    expect(asked).toHaveLength(2);
+
+    await page.reload();
+    await expect(newTask).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Project name" })).toHaveValue("");
+    await expect(page.getByText(/^No Tasks yet/)).toBeVisible();
+    await expect(keepMe).toHaveCount(0);
+    expect(asked).toHaveLength(2);
+
+    expect(consoleErrors).toEqual([]);
   });
 });

@@ -831,3 +831,103 @@ describe("Planner: unexported changes are confirmed before they are replaced", (
     await expectImportedProject();
   });
 });
+
+describe("Planner: leaving the page with unexported changes asks first", () => {
+  const downloads: Download[] = [];
+  let restoreDownloads: () => void;
+
+  beforeEach(() => {
+    restoreDownloads = stubDownloads(downloads);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    restoreDownloads();
+  });
+
+  /** Whether the browser would ask: it does exactly when the page cancels `beforeunload`. */
+  function leavingAsks(): boolean {
+    return !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+  }
+
+  function typeProjectName(value: string): HTMLElement {
+    const field = screen.getByLabelText("Project name");
+    fireEvent.change(field, { target: { value } });
+    return field;
+  }
+
+  it("does not ask when nothing changed since the planner opened", () => {
+    renderPlanner();
+
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it("asks after an edit, not once it is exported, and again after the next edit", () => {
+    renderPlanner();
+    fireEvent.blur(typeProjectName("Kept plan"));
+    expect(leavingAsks()).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
+    expect(downloads).toHaveLength(1);
+    expect(leavingAsks()).toBe(false);
+
+    commitDuration("7");
+    expect(leavingAsks()).toBe(true);
+  });
+
+  it("keeps asking after an Export the missing project name stopped, since nothing was written", () => {
+    renderPlanner();
+    commitDuration("7");
+
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
+
+    expect(downloads).toHaveLength(0);
+    expect(leavingAsks()).toBe(true);
+  });
+
+  it("does not ask after a rejected edit", () => {
+    renderPlanner();
+    commitDuration("0");
+
+    expect(screen.getByRole("alert")).toBeDefined();
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it("does not ask for text typed in a field and not yet committed", () => {
+    renderPlanner();
+    typeProjectName("Half-typed");
+
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it("asks while the crash fallback holds an unexported project, until it is exported", () => {
+    // Silenced: React and the planner both report the crash on the console.
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    // Built outside the failing clock; a fresh element each time, so React renders again.
+    const props: PlannerProps = { initialProject: fixture(), initialSelection: A_ID };
+    const { rerender } = render(createElement<PlannerProps>(Planner, props));
+    fireEvent.blur(typeProjectName("Kept plan"));
+
+    // Every edit is checked, so none leaves a project that cannot render: the clock read fails instead.
+    const clock = vi.spyOn(Date.prototype, "getFullYear").mockImplementation(() => {
+      throw new Error("No clock.");
+    });
+    rerender(createElement<PlannerProps>(Planner, props));
+    clock.mockRestore();
+    expect(screen.queryByRole("textbox", { name: "New Task" })).toBeNull();
+    expect(leavingAsks()).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Export the project as it was" }));
+    expect(downloads).toHaveLength(1);
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it("stops listening once the planner is unmounted", () => {
+    renderPlanner();
+    fireEvent.blur(typeProjectName("Kept plan"));
+    expect(leavingAsks()).toBe(true);
+    cleanup();
+
+    expect(leavingAsks()).toBe(false);
+  });
+});
