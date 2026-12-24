@@ -1,10 +1,10 @@
 ---
 change_id: unexported-changes-leave-warning
 title: Warn before leaving the page with unexported changes
-status: impl_reviewed
+status: archived
 created: 2026-12-24
 updated: 2026-12-24
-archived_at: null
+archived_at: 2026-12-24T13:14:50Z
 ---
 
 ## Notes
