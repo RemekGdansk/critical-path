@@ -153,23 +153,23 @@ None.
 
 #### Automated
 
-- [x] 1.1 Planner tests pass: `npx vitest run src/components/planner/Planner.test.ts`
-- [x] 1.2 Whole suite passes: `npm test`
-- [x] 1.3 Lint passes: `npm run lint`
-- [x] 1.4 Type check passes: `npx astro check`
+- [x] 1.1 Planner tests pass: `npx vitest run src/components/planner/Planner.test.ts` — 3f89a9b
+- [x] 1.2 Whole suite passes: `npm test` — 3f89a9b
+- [x] 1.3 Lint passes: `npm run lint` — 3f89a9b
+- [x] 1.4 Type check passes: `npx astro check` — 3f89a9b
 
 #### Manual
 
-- [x] 1.5 The new tests fail when the listener is removed and when it asks unconditionally
+- [x] 1.5 The new tests fail when the listener is removed and when it asks unconditionally — 3f89a9b
 
 ### Phase 2: Browser proof and docs
 
 #### Automated
 
-- [x] 2.1 Build and CSP check pass: `npm run build && npm run check:csp`
-- [x] 2.2 E2E passes: `npm run test:e2e`
-- [x] 2.3 Lint and suite pass: `npm run lint && npm test`
+- [x] 2.1 Build and CSP check pass: `npm run build && npm run check:csp` — 93f2c69
+- [x] 2.2 E2E passes: `npm run test:e2e` — 93f2c69
+- [x] 2.3 Lint and suite pass: `npm run lint && npm test` — 93f2c69
 
 #### Manual
 
-- [x] 2.4 In a desktop browser on `npm run preview`: an unexported edit makes refresh and tab close ask, and after Export neither asks
+- [x] 2.4 In a desktop browser on `npm run preview`: an unexported edit makes refresh and tab close ask, and after Export neither asks — 93f2c69
