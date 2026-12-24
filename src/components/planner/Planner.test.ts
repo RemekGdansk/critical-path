@@ -925,6 +925,7 @@ describe("Planner: leaving the page with unexported changes asks first", () => {
   it("stops listening once the planner is unmounted", () => {
     renderPlanner();
     fireEvent.blur(typeProjectName("Kept plan"));
+    expect(leavingAsks()).toBe(true);
     cleanup();
 
     expect(leavingAsks()).toBe(false);

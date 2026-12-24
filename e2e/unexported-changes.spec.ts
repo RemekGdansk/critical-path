@@ -137,6 +137,8 @@ test.describe("unexported changes in the built app", () => {
 
     await page.reload();
     await expect(newTask).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Project name" })).toHaveValue("");
+    await expect(page.getByText(/^No Tasks yet/)).toBeVisible();
     await expect(keepMe).toHaveCount(0);
     expect(asked).toHaveLength(2);
 
