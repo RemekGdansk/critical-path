@@ -3,7 +3,7 @@ project: "Critical Path"
 version: 1
 status: draft
 created: 2026-09-26
-updated: 2026-12-23
+updated: 2026-12-24
 prd_version: —
 main_goal: quality
 top_blocker: none
@@ -22,8 +22,8 @@ milestone_status: open
 
 **M-2: Optional forecast calculation** — Status: open
 
-- **Intent:** Let a planner turn forecast calculation off for a project that only needs its task graph, so the diagram shows no Durations, Validation Warnings or forecast and gives Task names more room, without losing any Duration already set or breaking files exported before. Alongside it, keep the roadmap sync's output readable by no longer warning about issues of items a closed milestone finished, and warn before leaving the page with unexported changes.
-- **Source materials:** user description (anchors below), recorded in `context/changes/forecast-calculation-optional/change.md`; MS-05 and MS-06 added from the user's requests on 2026-12-23
+- **Intent:** Let a planner turn forecast calculation off for a project that only needs its task graph, so the diagram shows no Durations, Validation Warnings or forecast and gives Task names more room, without losing any Duration already set or breaking files exported before. Alongside it, keep the roadmap sync's output readable by no longer warning about issues of items a closed milestone finished and closing the GitHub milestone of a finished milestone, and warn before leaving the page with unexported changes.
+- **Source materials:** user description (anchors below), recorded in `context/changes/forecast-calculation-optional/change.md`; MS-05 and MS-06 added from the user's requests on 2026-12-23, MS-07 on 2026-12-24
 - **Done when:** every S-NN below is `done`, and the PRD describes forecast calculation (the change's plan adds it), so tests keep a PRD oracle.
 - **Scope anchors:**
   - MS-01: User can turn forecast calculation on or off per project; when on, the app behaves as it does now; a new project has it on.
@@ -32,6 +32,7 @@ milestone_status: open
   - MS-04: The setting is saved in the exported file, which has version `"1.1"`; files exported before are imported with forecast calculation on.
   - MS-05: The roadmap sync (`scripts/sync-roadmap.mjs`) no longer warns about a closed issue whose item is listed under `## Done`; it still warns about an issue whose item has left the roadmap any other way.
   - MS-06: The user is asked by the browser to confirm before closing the tab, refreshing or navigating away while the project has changes that were not exported; with every change exported, leaving needs no confirmation. Nothing is stored on the device.
+  - MS-07: The roadmap sync closes the GitHub milestone of every milestone the roadmap records as finished; it never closes the GitHub milestone of an open one.
 
 ## Vision recap
 
@@ -45,11 +46,12 @@ Early-stage project planning needs near-zero-friction task capture, with details
 
 ## At a glance
 
-| ID   | Change ID                        | Outcome (user can …)                                                                          | Prerequisites | PRD refs                   | Status |
-| ---- | -------------------------------- | --------------------------------------------------------------------------------------------- | ------------- | -------------------------- | ------ |
-| S-09 | forecast-calculation-optional    | user can turn forecast calculation off and back on, and the setting round-trips through files | —             | MS-01, MS-02, MS-03, MS-04 | done   |
-| S-10 | roadmap-sync-skip-done-items     | maintainer can sync the roadmap without warnings for issues a closed milestone finished       | —             | MS-05                      | done   |
-| S-11 | unexported-changes-leave-warning | user is asked to confirm before leaving the page with unexported changes                      | —             | FR-015, MS-06              | done   |
+| ID   | Change ID                        | Outcome (user can …)                                                                          | Prerequisites | PRD refs                   | Status      |
+| ---- | -------------------------------- | --------------------------------------------------------------------------------------------- | ------------- | -------------------------- | ----------- |
+| S-09 | forecast-calculation-optional    | user can turn forecast calculation off and back on, and the setting round-trips through files | —             | MS-01, MS-02, MS-03, MS-04 | done        |
+| S-10 | roadmap-sync-skip-done-items     | maintainer can sync the roadmap without warnings for issues a closed milestone finished       | —             | MS-05                      | done        |
+| S-11 | unexported-changes-leave-warning | user is asked to confirm before leaving the page with unexported changes                      | —             | FR-015, MS-06              | done        |
+| S-12 | roadmap-sync-close-milestones    | maintainer can sync the roadmap and have the GitHub milestones of finished milestones closed  | —             | MS-07                      | in-progress |
 
 ## Baseline
 
@@ -105,17 +107,30 @@ None: every layer the milestone touches is present in the Baseline.
 - **Risk:** It reuses S-08's detection of changes that were not exported. It prevents the loss by asking rather than storing, and is the only planned protection against accidental data loss: keeping project data in browser storage is not planned (PRD FR-015, Access Control and Non-Goals). Browsers show their own generic prompt text, which the app cannot change.
 - **Status:** done
 
+### S-12: Close GitHub milestones of finished milestones
+
+- **Outcome:** maintainer can run the roadmap sync after a milestone is marked done and find its GitHub milestone closed, with no step by hand; an earlier finished milestone still open on GitHub (M-1 today) is closed too, and the GitHub milestone of an open milestone stays open.
+- **Change ID:** roadmap-sync-close-milestones
+- **PRD refs:** MS-07
+- **Prerequisites:** —
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** The sync closes a GitHub milestone only when the roadmap's Status reads `closed`, but the roadmap writes `done`, so it never does; it also looks only at the current milestone, so one that is closed and replaced between two syncs is missed. Closing by mistake would hide open work, so only milestones the roadmap records as finished may be closed.
+- **Status:** in-progress
+
 ## Backlog Handoff
 
-| Roadmap ID | Change ID                        | Suggested issue title                                          | Ready for `/10x-plan` | Notes                                            |
-| ---------- | -------------------------------- | -------------------------------------------------------------- | --------------------- | ------------------------------------------------ |
-| S-09       | forecast-calculation-optional    | Turn forecast calculation on or off, saved in the project file | yes                   | Run `/10x-plan forecast-calculation-optional`    |
-| S-10       | roadmap-sync-skip-done-items     | Stop roadmap sync warnings for issues of finished items        | yes                   | Run `/10x-plan roadmap-sync-skip-done-items`     |
-| S-11       | unexported-changes-leave-warning | Warn before leaving the page with unexported changes           | yes                   | Run `/10x-plan unexported-changes-leave-warning` |
+| Roadmap ID | Change ID                        | Suggested issue title                                                  | Ready for `/10x-plan` | Notes                                            |
+| ---------- | -------------------------------- | ---------------------------------------------------------------------- | --------------------- | ------------------------------------------------ |
+| S-09       | forecast-calculation-optional    | Turn forecast calculation on or off, saved in the project file         | yes                   | Run `/10x-plan forecast-calculation-optional`    |
+| S-10       | roadmap-sync-skip-done-items     | Stop roadmap sync warnings for issues of finished items                | yes                   | Run `/10x-plan roadmap-sync-skip-done-items`     |
+| S-11       | unexported-changes-leave-warning | Warn before leaving the page with unexported changes                   | yes                   | Run `/10x-plan unexported-changes-leave-warning` |
+| S-12       | roadmap-sync-close-milestones    | Close the GitHub milestones of finished milestones in the roadmap sync | yes                   | Run `/10x-plan roadmap-sync-close-milestones`    |
 
 ## Open Roadmap Questions
 
-None open. Every behaviour decision for S-09 is recorded in `context/changes/forecast-calculation-optional/change.md`; S-10's rule and S-11's behaviour (warn, not store) are in their Outcomes.
+None open. Every behaviour decision for S-09 is recorded in `context/changes/forecast-calculation-optional/change.md`; S-10's rule and S-11's behaviour (warn, not store) are in their Outcomes, as is S-12's.
 
 ## Parked
 
