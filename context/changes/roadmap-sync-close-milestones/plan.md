@@ -114,18 +114,18 @@ Replace the check that never matches.
 
 #### Automated
 
-- [x] 1.1 Fixture table passes: `npx vitest run scripts/roadmap/finished-milestones.test.ts`
-- [x] 1.2 Whole suite passes: `npm test`
-- [x] 1.3 Lint passes: `npm run lint`
-- [x] 1.4 Type check passes: `npx astro check`
+- [x] 1.1 Fixture table passes: `npx vitest run scripts/roadmap/finished-milestones.test.ts` — 1744567
+- [x] 1.2 Whole suite passes: `npm test` — 1744567
+- [x] 1.3 Lint passes: `npm run lint` — 1744567
+- [x] 1.4 Type check passes: `npx astro check` — 1744567
 
 ### Phase 2: Use it in the sync
 
 #### Automated
 
-- [x] 2.1 Script parses: `node --check scripts/sync-roadmap.mjs`
-- [x] 2.2 Lint and suite pass: `npm run lint && npm test`
+- [x] 2.1 Script parses: `node --check scripts/sync-roadmap.mjs` — 1744567
+- [x] 2.2 Lint and suite pass: `npm run lint && npm test` — 1744567
 
 #### Manual
 
-- [x] 2.3 `node scripts/sync-roadmap.mjs --dry-run` plans to close M-1 and not M-2, and with M-2's Status temporarily `done` it plans to close both
+- [x] 2.3 `node scripts/sync-roadmap.mjs --dry-run` plans to close M-1 and not M-2, and with M-2's Status temporarily `done` it plans to close both — 1744567

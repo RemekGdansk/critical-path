@@ -1,7 +1,7 @@
 ---
 change_id: roadmap-sync-close-milestones
 title: Close the GitHub milestones of finished milestones in the roadmap sync
-status: implementing
+status: implemented
 created: 2026-12-24
 updated: 2026-12-24
 archived_at: null
