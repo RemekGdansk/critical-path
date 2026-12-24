@@ -3,14 +3,17 @@
 // One-way on purpose: roadmap.md is the source of truth, GitHub is a view of it. The script never
 // deletes or reopens issues; drift it will not fix is printed as a warning. An issue whose item has
 // left Foundations/Slices is not drift when it is closed and the item is listed under `## Done` (a
-// closed milestone finished it): it is counted, not warned about (scripts/roadmap/stale-issues.ts).
+// closed milestone finished it): it is counted, not warned about (scripts/roadmap/stale-issues.ts). The
+// GitHub milestone of a milestone the roadmap records as finished is closed, never that of an open one
+// (scripts/roadmap/finished-milestones.ts).
 //
 // Usage: node scripts/sync-roadmap.mjs [--dry-run]
 // Auth: the `gh` CLI; it needs the `repo` and `project` scopes (or GH_TOKEN with the same access).
-// Runtime: Node with built-in type stripping (see .nvmrc), since it imports ./roadmap/stale-issues.ts.
+// Runtime: Node with built-in type stripping (see .nvmrc), since it imports the .ts modules in ./roadmap/.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
+import { milestonesToClose } from "./roadmap/finished-milestones.ts";
 import { staleIssueVerdicts } from "./roadmap/stale-issues.ts";
 
 const ROADMAP_PATH = "context/foundation/roadmap.md";
@@ -106,12 +109,11 @@ function parseRoadmap(text) {
   const sections = splitSections(text, 2);
 
   const milestoneSection = sections.get("Milestone") ?? "";
-  const milestoneMatch = /^\*\*(M-\d+: .+?)\*\* — Status: (\w+)/m.exec(milestoneSection);
+  const milestoneMatch = /^\*\*(M-\d+: .+?)\*\* — Status: \w+/m.exec(milestoneSection);
   if (!milestoneMatch) throw new Error(`No "**M-N: Title** — Status: …" line under "## Milestone" in ${ROADMAP_PATH}`);
   const doneWhen = /^- \*\*Done when:\*\* (.+)$/m.exec(milestoneSection)?.[1] ?? "";
   const milestone = {
     title: milestoneMatch[1],
-    status: milestoneMatch[2].toLowerCase(),
     description: `Done when: ${doneWhen}\n\nSource: ${ROADMAP_PATH}`,
   };
 
@@ -208,10 +210,12 @@ function sameSet(a, b) {
   return a.length === b.length && a.every((value) => b.includes(value));
 }
 
+function fetchMilestones(repo) {
+  return ghJson(["api", "--paginate", "--slurp", `repos/${repo}/milestones?state=all&per_page=100`]).flat();
+}
+
 function syncMilestone(repo, milestone) {
-  const existing = ghJson(["api", "--paginate", "--slurp", `repos/${repo}/milestones?state=all&per_page=100`])
-    .flat()
-    .find((candidate) => candidate.title === milestone.title);
+  const existing = fetchMilestones(repo).find((candidate) => candidate.title === milestone.title);
   if (!existing) {
     const created = step(`create milestone "${milestone.title}"`, () =>
       ghJson([
@@ -412,9 +416,10 @@ for (const verdict of staleIssueVerdicts(roadmapText, staleIssues)) {
   if (verdict.kind === "warn") warn(verdict.message);
   else skippedDone += 1;
 }
-if (milestone.status === "closed" && githubMilestone.state === "open" && githubMilestone.number) {
-  step(`close milestone "${milestone.title}"`, () =>
-    gh(["api", "-X", "PATCH", `repos/${repo}/milestones/${githubMilestone.number}`, "-f", "state=closed"]),
+// Listed again, so a milestone created above counts too.
+for (const finished of milestonesToClose(roadmapText, fetchMilestones(repo))) {
+  step(`close milestone "${finished.title}"`, () =>
+    gh(["api", "-X", "PATCH", `repos/${repo}/milestones/${finished.number}`, "-f", "state=closed"]),
   );
 }
 
