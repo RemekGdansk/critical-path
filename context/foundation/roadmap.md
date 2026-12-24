@@ -9,7 +9,7 @@ main_goal: quality
 top_blocker: none
 milestone_id: optional-forecast-calculation
 milestone_seq: 2
-milestone_status: open
+milestone_status: done
 ---
 
 # Roadmap: Critical Path
@@ -20,7 +20,7 @@ milestone_status: open
 
 ## Milestone
 
-**M-2: Optional forecast calculation** — Status: open
+**M-2: Optional forecast calculation** — Status: done
 
 - **Intent:** Let a planner turn forecast calculation off for a project that only needs its task graph, so the diagram shows no Durations, Validation Warnings or forecast and gives Task names more room, without losing any Duration already set or breaking files exported before. Alongside it, keep the roadmap sync's output readable by no longer warning about issues of items a closed milestone finished and closing the GitHub milestone of a finished milestone, and warn before leaving the page with unexported changes.
 - **Source materials:** user description (anchors below), recorded in `context/changes/forecast-calculation-optional/change.md`; MS-05 and MS-06 added from the user's requests on 2026-12-23, MS-07 on 2026-12-24
@@ -149,6 +149,7 @@ None open. Every behaviour decision for S-09 is recorded in `context/changes/for
 ## Milestone History
 
 - **M-1: First usable planner** (`first-usable-planner`) — closed 2026-11-01. The PRD MVP shipped: all nine items (F-01, S-01–S-08) done, the project file at version `"1.0"`, and the MVP flow (Success Criteria → Primary, steps 1–9) checked end to end on the deployed build with Playwright on 2026-11-01. Released as app version 1.0.0, tag [`v1.0.0`](https://github.com/RemekGdansk/critical-path/releases/tag/v1.0.0) (independent of the project file version `"1.0"`).
+- **M-2: Optional forecast calculation** (`optional-forecast-calculation`) — closed 2026-12-24. All four items (S-09–S-12) done: forecast calculation can be turned off and on per project, with the setting saved in the project file, now at version `"1.1"`; the browser asks before the page is left with unexported changes; and the roadmap sync no longer warns about finished items and closes the GitHub milestones of finished milestones. Released as app version 1.1.0, tag [`v1.1.0`](https://github.com/RemekGdansk/critical-path/releases/tag/v1.1.0) (independent of the project file version `"1.1"`).
 
 ## Done
 
